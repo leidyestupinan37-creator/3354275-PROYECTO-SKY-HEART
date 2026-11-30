@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.servicesImpl;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.sena.skyheart.dtos.GeneroDto;
 import com.sena.skyheart.mappers.GeneroMapper;
-import com.sena.skyheart.models.usuario.Genero;
+import com.sena.skyheart.models.Genero;
 import com.sena.skyheart.repository.GeneroRepository;
 import com.sena.skyheart.services.GeneroService;
 
@@ -20,54 +21,59 @@ public class GeneroServiceImpl implements GeneroService {
     private final GeneroRepository generoRepository;
     private final GeneroMapper generoMapper;
 
+    // 1. Guardar género
+    @Override
+    public GeneroDto crearGenero(GeneroDto generoDto) {
+        Genero genero = generoMapper.toEntidad(generoDto);
+
+        genero.setId_gen(null);
+
+        Genero generoGuardado = generoRepository.save(genero);
+
+        return generoMapper.toDto(generoGuardado);
+    }
+
+    // 2. Listar todos los géneros
     @Override
     public List<GeneroDto> listarGeneros() {
         return generoRepository.findAll()
                 .stream()
-                .map(generoMapper::ToDto)
+                .map(generoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar género por ID
     @Override
     public GeneroDto buscarPorId(Integer id) {
         Genero genero = generoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                        "Género no encontrado con ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Género no encontrado: " + id));
 
-        return generoMapper.ToDto(genero);
+        return generoMapper.toDto(genero);
     }
 
-    @Override
-    public GeneroDto crearGenero(GeneroDto generoDto) {
-        Genero genero = generoMapper.ToEntidad(generoDto);
-        Genero generoGuardado = generoRepository.save(genero);
-
-        return generoMapper.ToDto(generoGuardado);
-    }
-
+    // 4. Actualizar género
     @Override
     public GeneroDto actualizarGenero(Integer id, GeneroDto generoDto) {
-        Genero generoEncontrado = generoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
+        Genero generoExistente = generoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
                         "No se encuentra género con ID: " + id));
 
-        generoEncontrado.setNombre(generoDto.getNombre());
-        generoEncontrado.setDescripcion(generoDto.getDescripcion());
+        generoExistente.setNombre(generoDto.getNombre());
+        generoExistente.setDescripcion(generoDto.getDescripcion());
 
-        Genero generoActualizado = generoRepository.save(generoEncontrado);
+        Genero generoActualizado = generoRepository.save(generoExistente);
 
-        return generoMapper.ToDto(generoActualizado);
+        return generoMapper.toDto(generoActualizado);
     }
 
+    // 5. Eliminar género
     @Override
     public void eliminarGenero(Integer id) {
-        Genero generoEncontrado = generoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
+        Genero generoExistente = generoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
                         "No se encuentra género con ID: " + id));
 
-        generoRepository.delete(generoEncontrado);
+        generoRepository.delete(generoExistente);
     }
 }

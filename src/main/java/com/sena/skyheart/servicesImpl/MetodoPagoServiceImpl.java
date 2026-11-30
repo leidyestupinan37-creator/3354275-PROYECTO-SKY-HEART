@@ -3,7 +3,7 @@ package com.sena.skyheart.servicesImpl;
 
 import com.sena.skyheart.dtos.MetodoPagoDto;
 import com.sena.skyheart.mappers.MetodoPagoMapper;
-import com.sena.skyheart.models.usuario.MetodoPago;
+import com.sena.skyheart.models.MetodoPago;
 import com.sena.skyheart.repository.MetodoPagoRepository;
 import com.sena.skyheart.services.MetodoPagoService;
 

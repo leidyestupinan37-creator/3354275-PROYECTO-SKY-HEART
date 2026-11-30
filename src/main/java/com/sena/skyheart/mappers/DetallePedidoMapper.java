@@ -1,7 +1,8 @@
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.DetallePedidoDto;
-import com.sena.skyheart.models.usuario.DetallePedido;
+import com.sena.skyheart.models.DetallePedido;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -13,7 +14,7 @@ public interface DetallePedidoMapper {
     @Mapping(target = "subtotal", expression = "java(calcularSubtotal(entity))")
     DetallePedidoDto toDto(DetallePedido entity);
 
-    DetallePedido toEntity(DetallePedidoDto dto);
+    DetallePedido toEntidad(DetallePedidoDto dto);
 
     default BigDecimal calcularSubtotal(DetallePedido entity) {
         if (entity == null || entity.getCantidad() == null || entity.getPrecioVenta() == null) {

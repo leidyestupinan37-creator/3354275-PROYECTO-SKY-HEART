@@ -1,11 +1,15 @@
 
-package com.sena.skyheart.models.usuario;
+package com.sena.skyheart.models;
+
+import com.sena.skyheart.models.usuario.Usuario;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import lombok.AllArgsConstructor;
@@ -15,23 +19,26 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "estados_pedido")
+@Table(name = "ingresos")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @SuperBuilder
-public class EstadoPedido {
+public class Ingreso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_estado_pedido")
-    private Integer id;
+    @Column(name = "numero")
+    private Integer id_numero;
 
-    @Column(name = "nombre_estado", nullable = false)
-    private String nombreEstado;
+    @Column(name = "fecha", nullable = false)
+    private String fecha;
 
-    public String obtenerDescripcion() {
-        return nombreEstado;
-    }
+    @ManyToOne
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario;
+
+    @Column(name = "factura", nullable = false)
+    private String factura;
 }

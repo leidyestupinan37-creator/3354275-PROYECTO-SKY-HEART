@@ -3,7 +3,7 @@ package com.sena.skyheart.servicesImpl;
 
 import com.sena.skyheart.dtos.IngresoDto;
 import com.sena.skyheart.mappers.IngresoMapper;
-import com.sena.skyheart.models.usuario.Ingreso;
+import com.sena.skyheart.models.Ingreso;
 import com.sena.skyheart.repository.IngresoRepository;
 import com.sena.skyheart.services.IngresoService;
 

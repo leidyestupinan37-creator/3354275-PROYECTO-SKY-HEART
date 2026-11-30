@@ -1,5 +1,7 @@
 
-package com.sena.skyheart.models.usuario;
+package com.sena.skyheart.models;
+
+import java.io.Serializable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,20 +23,16 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @NoArgsConstructor
 @SuperBuilder
-public class DetalleIngreso {
+public class DetalleIngreso implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_detalle_ingreso")
-    private Long id;
+    private Long id_Detalle_Ingreso;
 
     @Column(name = "cantidad", nullable = false)
     private int cantidad;
 
-    @Column(name = "precio_compra", nullable = false)
-    private float precioCompra;
-
-    public float calcularSubtotal() {
-        return cantidad * precioCompra;
-    }
 }

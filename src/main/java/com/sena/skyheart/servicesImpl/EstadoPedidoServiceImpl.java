@@ -3,7 +3,7 @@ package com.sena.skyheart.servicesImpl;
 
 import com.sena.skyheart.dtos.EstadoPedidoDto;
 import com.sena.skyheart.mappers.EstadoPedidoMapper;
-import com.sena.skyheart.models.usuario.EstadoPedido;
+import com.sena.skyheart.models.EstadoPedido;
 import com.sena.skyheart.repository.EstadoPedidoRepository;
 import com.sena.skyheart.services.EstadoPedidoService;
 

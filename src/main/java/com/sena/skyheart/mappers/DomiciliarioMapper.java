@@ -11,16 +11,14 @@ import org.mapstruct.Mapping;
 public interface DomiciliarioMapper {
 
     // De Domiciliario a DomiciliarioDtoResponse
-    @Mapping(source = "domiciliario", target = "domiciliario")
-    @Mapping(source = "nombre", target = "nombre")
+    @Mapping(source = "id_domi", target = "domiciliario")
+    @Mapping(source = "nom", target = "nombre")
     @Mapping(source = "zonaEntrega", target = "zonaEntrega")
     @Mapping(source = "telefono", target = "telefono")
     DomiciliarioDtoResponse toDto(Domiciliario domiciliario);
 
     // De DomiciliarioDto a Domiciliario
-    @Mapping(target = "domiciliario", ignore = true)
-    @Mapping(source = "nombre", target = "nombre")
+    @Mapping(source = "domiciliario", target = "id_domi")
     @Mapping(source = "zonaEntrega", target = "zonaEntrega")
-    @Mapping(source = "telefono", target = "telefono")
     Domiciliario toEntidad(DomiciliarioDto domiciliarioDto);
 }

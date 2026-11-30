@@ -54,7 +54,7 @@ public class AdministradorController {
         return ResponseEntity.ok(encontrado);
     }
 
-   //Actualizar administrador
+   //Actualizar administrador NO USAR
     @PutMapping("/{id}")
     public ResponseEntity<AdministradorDto> update(@PathVariable Long id, @RequestBody AdministradorDto administradorDto) {
         AdministradorDto administradorActualizado = administradorService.actualizar(id, administradorDto);

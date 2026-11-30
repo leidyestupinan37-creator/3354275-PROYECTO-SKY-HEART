@@ -1,7 +1,7 @@
 package com.sena.skyheart.servicesImpl;
 
 import com.sena.skyheart.dtos.DetallePedidoDto;
-import com.sena.skyheart.models.usuario.DetallePedido;
+import com.sena.skyheart.models.DetallePedido;
 import com.sena.skyheart.repository.DetallePedidoRepository;
 import com.sena.skyheart.services.DetallePedidoService;
 import org.springframework.stereotype.Service;

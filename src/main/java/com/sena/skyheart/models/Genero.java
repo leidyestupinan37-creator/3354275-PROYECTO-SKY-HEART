@@ -1,4 +1,4 @@
-package com.sena.skyheart.models.usuario;
+package com.sena.skyheart.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,25 +7,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
 @Entity 
-@Table (name = "categoria")
-@Data 
+@Table (name = "genero")
+@Getter
+@Setter
 @NoArgsConstructor 
 @AllArgsConstructor 
-public class Categoria {
+public class Genero {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_categoria")
-    private Integer categoria;
+    @Column(name = "genero")
+    private Integer id_gen;
 
-    @Column(name = "fk_producto")
-    private Integer fkProducto;
+    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    private String nombre;
 
-    @Column(name = "ofertas_productos", length = 255)
-    private String ofertasProductos;
+    @Column(name = "descripcion", length = 255)
+    private String descripcion;
 }

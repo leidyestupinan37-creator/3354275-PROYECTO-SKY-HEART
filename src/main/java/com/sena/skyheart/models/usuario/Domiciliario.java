@@ -7,10 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.SuperBuilder;
 
 @Entity
 @Table(name = "domiciliarios")
@@ -18,16 +18,13 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-public class Domiciliario {
+@SuperBuilder
+public class Domiciliario extends Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "domiciliario_id")
-    private Long domiciliario;
-
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
+    private Long id_domi;
 
     @Column(name = "zona_entrega", nullable = false, length = 100)
     private String zonaEntrega;
