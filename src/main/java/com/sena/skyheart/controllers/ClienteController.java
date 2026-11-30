@@ -2,7 +2,6 @@
 package com.sena.skyheart.controllers;
 
 import com.sena.skyheart.dtos.ClienteDto;
-import com.sena.skyheart.dtos.ClienteDtoResponse;
 import com.sena.skyheart.services.ClienteService;
 
 import jakarta.validation.Valid;
@@ -14,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,10 +28,10 @@ public class ClienteController {
 
     // Registrar nuevo cliente
     @PostMapping
-    public ResponseEntity<ClienteDtoResponse> guardar(
+    public ResponseEntity<ClienteDto> guardar(
             @Valid @RequestBody ClienteDto clienteDto) {
 
-        ClienteDtoResponse clienteGuardado = clienteService.guardar(clienteDto);
+        ClienteDto clienteGuardado = clienteService.guardar(clienteDto);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -42,48 +40,37 @@ public class ClienteController {
 
     // Listar todos los clientes
     @GetMapping
-    public ResponseEntity<List<ClienteDtoResponse>> listarTodos() {
-
+    public ResponseEntity<List<ClienteDto>> listarTodos() {
         return ResponseEntity.ok(clienteService.listarTodos());
     }
 
     // Consultar cliente por ID
-    @GetMapping("/{id}")
-    public ResponseEntity<ClienteDtoResponse> consultaId(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(clienteService.buscarPorId(id));
-    }
-
-    // Consultar cliente por POST
     @PostMapping("/buscar")
-    public ResponseEntity<ClienteDtoResponse> consultaIdPost(
+    public ResponseEntity<ClienteDto> consultaIdPost(
             @RequestBody ClienteDto dto) {
 
-        ClienteDtoResponse encontrado =
-                clienteService.buscarPorId(dto.getId());
+        ClienteDto encontrado = clienteService.buscarPorId(dto.getId());
 
         return ResponseEntity.ok(encontrado);
     }
 
-    // Actualizar cliente por ID
-    @PutMapping("/{id}")
-    public ResponseEntity<ClienteDtoResponse> actualizar(
-            @PathVariable Long id,
+    // Actualizar cliente
+    @PutMapping("/actualizar")
+    public ResponseEntity<ClienteDto> actualizar(
             @Valid @RequestBody ClienteDto dto) {
 
-        ClienteDtoResponse clienteActualizado =
-                clienteService.actualizar(id, dto);
+        ClienteDto clienteActualizado =
+                clienteService.actualizar(dto.getId(), dto);
 
         return ResponseEntity.ok(clienteActualizado);
     }
 
     // Eliminar cliente
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminar")
     public ResponseEntity<String> delete(
-            @PathVariable Long id) {
+            @RequestBody ClienteDto dto) {
 
-        clienteService.eliminar(id);
+        clienteService.eliminar(dto.getId());
 
         return ResponseEntity.ok("Cliente eliminado correctamente");
     }

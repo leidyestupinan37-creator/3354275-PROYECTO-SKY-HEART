@@ -1,17 +1,18 @@
+
 package com.sena.skyheart.servicesImpl;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 import com.sena.skyheart.dtos.UsuarioDto;
 import com.sena.skyheart.mappers.UsuarioMapper;
 import com.sena.skyheart.models.usuario.Usuario;
 import com.sena.skyheart.repository.UsuarioRepository;
 import com.sena.skyheart.services.UsuarioService;
-
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -20,80 +21,85 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
 
-    // Guardar usuario
+    // 1. Registrar un nuevo usuario
     @Override
     public UsuarioDto guardar(UsuarioDto usuarioDto) {
-        Usuario usuario = usuarioMapper.ConvierteaEntidad(usuarioDto);
-        Usuario usuarioguardado = usuarioRepository.save(usuario);
 
-        return usuarioMapper.ConvierteaDto(usuarioguardado);
+        Usuario usuario = usuarioMapper.toEntidad(usuarioDto);
+
+        return usuarioMapper.toDto(
+                usuarioRepository.save(usuario));
     }
 
-    // Listar todos los usuarios
-    @Override
-    public List<UsuarioDto> listarTodos() {
-        return usuarioRepository.findAll()
-                .stream()
-                .map(usuarioMapper::ConvierteaDto)
-                .toList();
-    }
-
-    // Consultar usuario por ID
-    @Override
-    public UsuarioDto buscarPorId(long id) {
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                        "Usuario no encontrado: " + id));
-
-        return usuarioMapper.ConvierteaDto(usuario);
-    }
-
-    // Actualizar usuario
-    @Override
-    public UsuarioDto actualizar(Long id, UsuarioDto usuarioDto) {
-        Usuario usuarioEncontrado = usuarioRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                        "No se encuentra usuario con ID: " + id));
-
-        usuarioEncontrado.setNom(usuarioDto.getNomb());
-        usuarioEncontrado.setApe(usuarioDto.getApell());
-        usuarioEncontrado.setDir(usuarioDto.getDirec());
-        usuarioEncontrado.setTel(usuarioDto.getTele());
-        usuarioEncontrado.setCorr(usuarioDto.getCorre());
-        usuarioEncontrado.setContra(usuarioDto.getContras());
-        usuarioEncontrado.setFechaNac(usuarioDto.getFechaNaci());
-        usuarioEncontrado.setNumIde(usuarioDto.getNumIden());
-
-        Usuario usuarioActualizado = usuarioRepository.save(usuarioEncontrado);
-
-        return usuarioMapper.ConvierteaDto(usuarioActualizado);
-    } // <--- ¡Faltaba esta llave para cerrar el método actualizar!
-
-    // Eliminar usuario
-    @Override
-    public UsuarioDto eliminar(Long id) {
-        Usuario usuarioEncontrado = usuarioRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                        "No se encuentra usuario con ID: " + id));
-
-        usuarioRepository.delete(usuarioEncontrado);
-        return usuarioMapper.ConvierteaDto(usuarioEncontrado);
-    }
-
-    // Guardar lista de usuarios
+    // 2. Registrar múltiples usuarios por lote
     @Override
     public List<UsuarioDto> guardarTodos(List<UsuarioDto> usuarioDtos) {
+
         List<Usuario> usuarios = usuarioDtos.stream()
-                .map(usuarioMapper::ConvierteaEntidad)
+                .map(usuarioMapper::toEntidad)
                 .toList();
 
-        List<Usuario> usuariosGuardados = usuarioRepository.saveAll(usuarios);
-
-        return usuariosGuardados.stream()
-                .map(usuarioMapper::ConvierteaDto)
+        return usuarioRepository.saveAll(usuarios)
+                .stream()
+                .map(usuarioMapper::toDto)
                 .toList();
+    }
+
+    // 3. Listar todos los usuarios
+    @Override
+    public List<UsuarioDto> listarTodos() {
+
+        return usuarioRepository.findAll()
+                .stream()
+                .map(usuarioMapper::toDto)
+                .toList();
+    }
+
+    // 4. Consultar usuario por ID
+    @Override
+    public UsuarioDto buscarPorId(long id) {
+
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario con ID: " + id));
+
+        return usuarioMapper.toDto(usuario);
+    }
+
+    // 5. Actualizar usuario
+    @Override
+    public UsuarioDto actualizar(Long id, UsuarioDto usuarioDto) {
+
+        Usuario usuarioExistente = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario con ID: " + id));
+
+        Usuario usuario = usuarioMapper.toEntidad(usuarioDto);
+
+        usuarioExistente.setNumIde(usuario.getNumIde());
+        usuarioExistente.setNom(usuario.getNom());
+        usuarioExistente.setApe(usuario.getApe());
+        usuarioExistente.setCorr(usuario.getCorr());
+        usuarioExistente.setDir(usuario.getDir());
+        usuarioExistente.setFechaNac(usuario.getFechaNac());
+        usuarioExistente.setTel(usuario.getTel());
+
+        return usuarioMapper.toDto(
+                usuarioRepository.save(usuarioExistente));
+    }
+
+    // 6. Eliminar usuario
+    @Override
+    public UsuarioDto eliminar(Long id) {
+
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario con ID: " + id));
+
+        UsuarioDto usuarioDto = usuarioMapper.toDto(usuario);
+
+        usuarioRepository.delete(usuario);
+
+        return usuarioDto;
     }
 }

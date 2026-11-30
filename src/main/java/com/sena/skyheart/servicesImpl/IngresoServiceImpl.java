@@ -1,75 +1,80 @@
 
 package com.sena.skyheart.servicesImpl;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 import com.sena.skyheart.dtos.IngresoDto;
 import com.sena.skyheart.mappers.IngresoMapper;
-import com.sena.skyheart.models.usuario.Ingreso;
+import com.sena.skyheart.models.Ingreso;
 import com.sena.skyheart.repository.IngresoRepository;
 import com.sena.skyheart.services.IngresoService;
 
-import jakarta.persistence.EntityNotFoundException;
-import java.util.List;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class IngresoServiceImpl implements IngresoService {
 
     private final IngresoRepository ingresoRepository;
     private final IngresoMapper ingresoMapper;
 
+    // 1. Registrar un nuevo ingreso
     @Override
     public IngresoDto guardar(IngresoDto ingresoDto) {
-        Ingreso ingreso = ingresoMapper.toEntidad(ingresoDto);
-        ingreso.setNumero(null);
 
-        Ingreso guardado = ingresoRepository.save(ingreso);
-        return ingresoMapper.toDto(guardado);
+        Ingreso ingreso = ingresoMapper.toEntidad(ingresoDto);
+
+        return ingresoMapper.toDto(
+                ingresoRepository.save(ingreso));
     }
 
+    // 2. Listar todos los ingresos
     @Override
-    @Transactional(readOnly = true)
     public List<IngresoDto> listarTodos() {
+
         return ingresoRepository.findAll()
                 .stream()
                 .map(ingresoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar ingreso por ID
     @Override
-    @Transactional(readOnly = true)
-    public IngresoDto buscarPorId(Long id) {
+    public IngresoDto buscarPorId(Integer id) {
+
         Ingreso ingreso = ingresoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Ingreso no encontrado con número: " + id));
+                        "No se encontró el ingreso con ID: " + id));
 
         return ingresoMapper.toDto(ingreso);
     }
 
+    // 4. Actualizar ingreso
     @Override
-    public IngresoDto actualizar(Long id, IngresoDto ingresoDto) {
-        Ingreso ingreso = ingresoRepository.findById(id)
+    public IngresoDto actualizar(Integer id, IngresoDto ingresoDto) {
+
+        Ingreso ingresoExistente = ingresoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Ingreso no encontrado con número: " + id));
+                        "No se encontró el ingreso con ID: " + id));
 
-        ingreso.setFecha(ingresoDto.getFecha());
-        ingreso.setUsuario(ingresoDto.getUsuario());
-        ingreso.setNombreProducto(ingresoDto.getNombreProducto());
-        ingreso.setFactura(ingresoDto.getFactura());
+        Ingreso ingreso = ingresoMapper.toEntidad(ingresoDto);
 
-        Ingreso actualizado = ingresoRepository.save(ingreso);
-        return ingresoMapper.toDto(actualizado);
+        // Aquí se deben actualizar los atributos del ingreso existente.
+
+        return ingresoMapper.toDto(
+                ingresoRepository.save(ingresoExistente));
     }
 
+    // 5. Eliminar ingreso
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
+
         Ingreso ingreso = ingresoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Ingreso no encontrado con número: " + id));
+                        "No se encontró el ingreso con ID: " + id));
 
         ingresoRepository.delete(ingreso);
     }

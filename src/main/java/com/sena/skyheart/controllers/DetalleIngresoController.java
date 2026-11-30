@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,14 +45,6 @@ public class DetalleIngresoController {
     }
 
     // Consultar detalle de ingreso por ID
-    @GetMapping("/{id}")
-    public ResponseEntity<DetalleIngresoDto> consultaId(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(detalleIngresoService.buscarPorId(id));
-    }
-
-    // Consultar detalle de ingreso por POST
     @PostMapping("/buscar")
     public ResponseEntity<DetalleIngresoDto> consultaIdPost(
             @RequestBody DetalleIngresoDto dto) {
@@ -64,24 +55,23 @@ public class DetalleIngresoController {
         return ResponseEntity.ok(encontrado);
     }
 
-    // Actualizar detalle de ingreso por ID
-    @PutMapping("/{id}")
+    // Actualizar detalle de ingreso
+    @PutMapping("/actualizar")
     public ResponseEntity<DetalleIngresoDto> actualizar(
-            @PathVariable Long id,
             @Valid @RequestBody DetalleIngresoDto dto) {
 
         DetalleIngresoDto actualizado =
-                detalleIngresoService.actualizar(id, dto);
+                detalleIngresoService.actualizar(dto.getId(), dto);
 
         return ResponseEntity.ok(actualizado);
     }
 
     // Eliminar detalle de ingreso
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminar")
     public ResponseEntity<String> delete(
-            @PathVariable Long id) {
+            @RequestBody DetalleIngresoDto dto) {
 
-        detalleIngresoService.eliminar(id);
+        detalleIngresoService.eliminar(dto.getId());
 
         return ResponseEntity.ok("Detalle de ingreso eliminado correctamente");
     }

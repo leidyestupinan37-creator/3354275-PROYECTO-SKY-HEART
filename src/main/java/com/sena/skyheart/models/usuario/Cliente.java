@@ -1,5 +1,6 @@
 package com.sena.skyheart.models.usuario;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -26,5 +27,7 @@ public class Cliente extends Usuario {
     @JoinColumn(name = "tipo_cliente", nullable = false)
     private TiposCliente tipoCliente;
 
-   
+    @Column(name = "barrio", nullable = false, length = 100)
+    private String barrio;
+
 }

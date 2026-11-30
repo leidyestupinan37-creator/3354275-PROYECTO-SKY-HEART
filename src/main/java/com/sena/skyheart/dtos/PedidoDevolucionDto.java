@@ -1,30 +1,20 @@
+
 package com.sena.skyheart.dtos;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class PedidoDevolucionDto {
 
-    private Integer pedidoDevolucion;
+    private Integer idPedidoDevolucion;
     private String motivoDevolucion;
 
-    public PedidoDevolucionDto() {}
-
-    public PedidoDevolucionDto(Integer pedidoDevolucion, String motivoDevolucion) {
-        this.pedidoDevolucion = pedidoDevolucion;
-        this.motivoDevolucion = motivoDevolucion;
-    }
-
-    public Integer getPedidoDevolucion() {
-        return pedidoDevolucion;
-    }
-
-    public void setPedidoDevolucion(Integer pedidoDevolucion) {
-        this.pedidoDevolucion = pedidoDevolucion;
-    }
-
-    public String getMotivoDevolucion() {
-        return motivoDevolucion;
-    }
-
-    public void setMotivoDevolucion(String motivoDevolucion) {
-        this.motivoDevolucion = motivoDevolucion;
-    }
 }

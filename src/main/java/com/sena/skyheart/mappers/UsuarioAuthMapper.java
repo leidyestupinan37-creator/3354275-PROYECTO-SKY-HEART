@@ -1,8 +1,9 @@
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.UsuarioAuthResponseDto;
-import com.sena.skyheart.models.usuario.auth.UsuarioAuth;
-import com.sena.skyheart.models.usuario.auth.UsuarioAuthRol;
+import com.sena.skyheart.models.auth.UsuarioAuth;
+import com.sena.skyheart.models.auth.UsuarioAuthRol;
+
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;

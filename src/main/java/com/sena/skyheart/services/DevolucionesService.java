@@ -1,21 +1,31 @@
+
 package com.sena.skyheart.services;
 
-import com.sena.skyheart.dtos.DevolucionesDto;
 import java.util.List;
+
+import com.sena.skyheart.dtos.DevolucionesDto;
 
 public interface DevolucionesService {
 
-    List<DevolucionesDto> listarTodas();
-
-    DevolucionesDto buscarPorId(Integer id);
-
+    // Registrar una nueva devolución
     DevolucionesDto crear(DevolucionesDto dto);
 
+    // Listar todas las devoluciones
+    List<DevolucionesDto> listarTodas();
+
+    // Consultar devolución por ID
+    DevolucionesDto buscarPorId(Integer id);
+
+    // Actualizar devolución
     DevolucionesDto actualizar(Integer id, DevolucionesDto dto);
 
+    // Eliminar devolución
     void eliminar(Integer id);
 
+    // Validar motivo de devolución
     boolean validarMotivo(Integer devolucionesId);
 
+    // Autorizar reembolso
     DevolucionesDto autorizarReembolso(Integer devolucionesId);
+
 }

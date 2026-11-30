@@ -1,106 +1,96 @@
-package com.sena.skyheart.servicesImpl;
 
-import com.sena.skyheart.dtos.PedidoDevolucionDto;
-import com.sena.skyheart.models.usuario.PedidoDevolucion;
-import com.sena.skyheart.repository.PedidoDevolucionRepository;
-import com.sena.skyheart.services.PedidoDevolucionService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+package com.sena.skyheart.servicesImpl;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
+import com.sena.skyheart.dtos.PedidoDevolucionDto;
+import com.sena.skyheart.mappers.PedidoDevolucionMapper;
+import com.sena.skyheart.models.PedidoDevolucion;
+import com.sena.skyheart.repository.PedidoDevolucionRepository;
+import com.sena.skyheart.services.PedidoDevolucionService;
+
 @Service
+@RequiredArgsConstructor
 public class PedidoDevolucionServiceImpl implements PedidoDevolucionService {
 
     private final PedidoDevolucionRepository pedidoDevolucionRepository;
+    private final PedidoDevolucionMapper pedidoDevolucionMapper;
 
-    public PedidoDevolucionServiceImpl(PedidoDevolucionRepository pedidoDevolucionRepository) {
-        this.pedidoDevolucionRepository = pedidoDevolucionRepository;
+    // 1. Registrar una nueva devolución
+    @Override
+    public PedidoDevolucionDto guardar(PedidoDevolucionDto pedidoDevolucionDto) {
+
+        PedidoDevolucion pedidoDevolucion = pedidoDevolucionMapper.toEntity(pedidoDevolucionDto);
+
+        pedidoDevolucion.setId_pedido_Devolucion(null);
+
+        return pedidoDevolucionMapper.toDto(
+                pedidoDevolucionRepository.save(pedidoDevolucion));
     }
 
+    // 2. Listar todas las devoluciones
     @Override
-    @Transactional(readOnly = true)
     public List<PedidoDevolucionDto> listarTodos() {
-        return pedidoDevolucionRepository.findAll().stream()
-                .map(this::toDto)
+
+        return pedidoDevolucionRepository.findAll()
+                .stream()
+                .map(pedidoDevolucionMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar devolución por ID
     @Override
-    @Transactional(readOnly = true)
     public PedidoDevolucionDto buscarPorId(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID de pedidoDevolucion no puede ser nulo");
-        }
-        PedidoDevolucion entity = pedidoDevolucionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("PedidoDevolucion no encontrado: " + id));
-        return toDto(entity);
+
+        PedidoDevolucion pedidoDevolucion = pedidoDevolucionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró la devolución con ID: " + id));
+
+        return pedidoDevolucionMapper.toDto(pedidoDevolucion);
     }
 
+    // 4. Actualizar devolución
     @Override
-    @Transactional
-    public PedidoDevolucionDto crear(PedidoDevolucionDto dto) {
-        if (dto == null) {
-            throw new IllegalArgumentException("Los datos de pedidoDevolucion no pueden ser nulos");
-        }
-        PedidoDevolucion entity = toEntity(dto);
-        entity.setPedidoDevolucion(null);
-        PedidoDevolucion guardada = pedidoDevolucionRepository.save(entity);
-        return toDto(guardada);
+    public PedidoDevolucionDto actualizar(Integer id, PedidoDevolucionDto pedidoDevolucionDto) {
+
+        PedidoDevolucion pedidoDevolucionExistente = pedidoDevolucionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró la devolución con ID: " + id));
+
+        PedidoDevolucion pedidoDevolucion = pedidoDevolucionMapper.toEntity(pedidoDevolucionDto);
+
+        pedidoDevolucionExistente.setMotivoDevolucion(
+                pedidoDevolucion.getMotivoDevolucion());
+
+        return pedidoDevolucionMapper.toDto(
+                pedidoDevolucionRepository.save(pedidoDevolucionExistente));
     }
 
+    // 5. Eliminar devolución
     @Override
-    @Transactional
-    public PedidoDevolucionDto actualizar(Integer id, PedidoDevolucionDto dto) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID de pedidoDevolucion no puede ser nulo");
-        }
-        PedidoDevolucion existente = pedidoDevolucionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("PedidoDevolucion no encontrado: " + id));
-
-        existente.setMotivoDevolucion(dto.getMotivoDevolucion());
-        PedidoDevolucion actualizada = pedidoDevolucionRepository.save(existente);
-        return toDto(actualizada);
-    }
-
-    @Override
-    @Transactional
     public void eliminar(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID de pedidoDevolucion no puede ser nulo");
-        }
-        if (!pedidoDevolucionRepository.existsById(id)) {
-            throw new RuntimeException("PedidoDevolucion no encontrado: " + id);
-        }
-        pedidoDevolucionRepository.deleteById(id);
+
+        PedidoDevolucion pedidoDevolucion = pedidoDevolucionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró la devolución con ID: " + id));
+
+        pedidoDevolucionRepository.delete(pedidoDevolucion);
     }
 
+    // 6. Procesar devolución
     @Override
-    @Transactional
     public PedidoDevolucionDto procesarDevolucion(Integer id) {
-        PedidoDevolucion existente = pedidoDevolucionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("PedidoDevolucion no encontrado: " + id));
 
-        if (existente.getMotivoDevolucion() == null || existente.getMotivoDevolucion().isBlank()) {
-            existente.setMotivoDevolucion("Devolución procesada");
-        }
-        PedidoDevolucion procesada = pedidoDevolucionRepository.save(existente);
-        return toDto(procesada);
-    }
+        PedidoDevolucion pedidoDevolucion = pedidoDevolucionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró la devolución con ID: " + id));
 
-    // --- Métodos auxiliares ---
-
-    private PedidoDevolucionDto toDto(PedidoDevolucion entity) {
-        PedidoDevolucionDto dto = new PedidoDevolucionDto();
-        dto.setPedidoDevolucion(entity.getPedidoDevolucion());
-        dto.setMotivoDevolucion(entity.getMotivoDevolucion());
-        return dto;
-    }
-
-    private PedidoDevolucion toEntity(PedidoDevolucionDto dto) {
-        PedidoDevolucion entity = new PedidoDevolucion();
-        entity.setPedidoDevolucion(dto.getPedidoDevolucion());
-        entity.setMotivoDevolucion(dto.getMotivoDevolucion());
-        return entity;
+        return pedidoDevolucionMapper.toDto(
+                pedidoDevolucionRepository.save(pedidoDevolucion));
     }
 }
