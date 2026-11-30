@@ -1,4 +1,5 @@
-package com.sena.skyheart.models.usuario.auth;
+
+package com.sena.skyheart.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -6,29 +7,28 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
-import lombok.Getter;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "roles")
+@Table(name = "estados_pedido")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @SuperBuilder
-public class Rol {
+public class EstadoPedido {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Byte id;
+    @Column(name = "id_estado_pedido")
+    private Integer id_Estado_pedido;
 
-    @Column(name = "rol", nullable = false, unique = true, length = 50)
+    @Column(name = "nombre_estado", nullable = false)
     private String nombre;
 
-    @Column(name = "descripcion", length = 100)
-    private String descripcion;
 }

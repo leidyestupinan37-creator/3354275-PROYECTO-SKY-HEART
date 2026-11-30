@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.servicesImpl;
 
 import java.util.List;
@@ -6,9 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.sena.skyheart.dtos.ProductoDto;
 import com.sena.skyheart.mappers.ProductoMapper;
-import com.sena.skyheart.models.usuario.Categoria;
-import com.sena.skyheart.models.usuario.Producto;
-import com.sena.skyheart.repository.CategoriaRepository;
+import com.sena.skyheart.models.Producto;
 import com.sena.skyheart.repository.ProductoRepository;
 import com.sena.skyheart.services.ProductoService;
 
@@ -20,78 +19,63 @@ import lombok.RequiredArgsConstructor;
 public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
-    private final CategoriaRepository categoriaRepository;
     private final ProductoMapper productoMapper;
 
+    // 1. Guardar producto
+    @Override
+    public ProductoDto guardar(ProductoDto productoDto) {
+        Producto producto = productoMapper.toEntidad(productoDto);
+
+        producto.setId_pro(null);
+
+        Producto productoGuardado = productoRepository.save(producto);
+
+        return productoMapper.toDto(productoGuardado);
+    }
+
+    // 2. Listar todos los productos
     @Override
     public List<ProductoDto> listarProductos() {
         return productoRepository.findAll()
                 .stream()
-                .map(productoMapper::ConvierteaDto)
+                .map(productoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar producto por ID
     @Override
     public ProductoDto buscarPorId(Integer id) {
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                        "Producto no encontrado con ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Producto no encontrado: " + id));
 
-        return productoMapper.ConvierteaDto(producto);
+        return productoMapper.toDto(producto);
     }
 
-    @Override
-    public ProductoDto crearProducto(ProductoDto productoDto) {
-        Producto producto = productoMapper.ToEntidad(productoDto);
-
-        if (productoDto.getFkCategoria() != null) {
-            Categoria categoria = categoriaRepository.findById(productoDto.getFkCategoria())
-                    .orElseThrow(() ->
-                        new EntityNotFoundException(
-                            "Categoría no encontrada con ID: " + productoDto.getFkCategoria()));
-            producto.setCategoria(categoria);
-        }
-
-        Producto productoGuardado = productoRepository.save(producto);
-
-        return productoMapper.ConvierteaDto(productoGuardado);
-    }
-
+    // 4. Actualizar producto
     @Override
     public ProductoDto actualizarProducto(Integer id, ProductoDto productoDto) {
-        Producto productoEncontrado = productoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
+        Producto productoExistente = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
                         "No se encuentra producto con ID: " + id));
 
-        productoEncontrado.setNombreProducto(productoDto.getNombreProducto());
-        productoEncontrado.setPrecioProducto(productoDto.getPrecioProducto());
-        productoEncontrado.setEstadoProducto(productoDto.getEstadoProducto());
-        productoEncontrado.setStock(productoDto.getStock());
+        productoExistente.setNombreProducto(productoDto.getNombreProducto());
+        productoExistente.setPrecio(productoDto.getPrecioProducto());
+        productoExistente.setEstadoProducto(productoDto.getEstadoProducto());
+        productoExistente.setStock(productoDto.getStock());
 
-        if (productoDto.getFkCategoria() != null) {
-            Categoria categoria = categoriaRepository.findById(productoDto.getFkCategoria())
-                    .orElseThrow(() ->
-                        new EntityNotFoundException(
-                            "Categoría no encontrada con ID: " + productoDto.getFkCategoria()));
-            productoEncontrado.setCategoria(categoria);
-        } else {
-            productoEncontrado.setCategoria(null);
-        }
+        Producto productoActualizado = productoRepository.save(productoExistente);
 
-        Producto productoActualizado = productoRepository.save(productoEncontrado);
-
-        return productoMapper.ConvierteaDto(productoActualizado);
+        return productoMapper.toDto(productoActualizado);
     }
 
+    // 5. Eliminar producto
     @Override
     public void eliminarProducto(Integer id) {
-        Producto productoEncontrado = productoRepository.findById(id)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
+        Producto productoExistente = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
                         "No se encuentra producto con ID: " + id));
 
-        productoRepository.delete(productoEncontrado);
+        productoRepository.delete(productoExistente);
     }
 }

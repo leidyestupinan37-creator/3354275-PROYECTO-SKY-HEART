@@ -1,7 +1,8 @@
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.DevolucionesDto;
-import com.sena.skyheart.models.usuario.Devoluciones;
+import com.sena.skyheart.models.Devoluciones;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -10,6 +11,6 @@ public interface DevolucionesMapper {
 
     DevolucionesDto toDto(Devoluciones entity);
 
-    @Mapping(target = "devoluciones", ignore = true)
+    @Mapping(target = "id_devolu", ignore = true)
     Devoluciones toEntidad(DevolucionesDto dto);
 }

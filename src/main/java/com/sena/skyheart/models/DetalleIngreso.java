@@ -1,5 +1,8 @@
 
-package com.sena.skyheart.models.usuario;
+package com.sena.skyheart.models;
+
+import java.io.Serializable;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,23 +17,22 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "metodos_pago")
+@Table(name = "detalle_ingreso")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @SuperBuilder
-public class MetodoPago {
+public class DetalleIngreso implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_metodo_pago")
-    private Integer id;
+    @Column(name = "id_detalle_ingreso")
+    private Long id_Detalle_Ingreso;
 
-    @Column(name = "nombre_metodo_pago", nullable = false)
-    private String nombreMetodoPago;
+    @Column(name = "cantidad", nullable = false)
+    private int cantidad;
 
-    public boolean validarMetodo() {
-        return nombreMetodoPago != null && !nombreMetodoPago.isBlank();
-    }
 }

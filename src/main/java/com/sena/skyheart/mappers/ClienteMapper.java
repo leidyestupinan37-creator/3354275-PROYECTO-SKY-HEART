@@ -1,7 +1,6 @@
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.ClienteDto;
-import com.sena.skyheart.dtos.ClienteDtoResponse;
 import com.sena.skyheart.models.usuario.Cliente;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -9,11 +8,13 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = UsuarioMapper.class)
 public interface ClienteMapper {
 
+    // Convertir de Entidad a DTO
     @Mapping(source = "tipoCliente.id", target = "tipoClienteId")
     @Mapping(source = "tipoCliente.nombre", target = "tipoClienteNombre")
-    ClienteDtoResponse toDto(Cliente cliente);
+    ClienteDto toDto(Cliente cliente);
 
+    // Convertir de DTO a Entidad
     @Mapping(source = "tipoClienteId", target = "tipoCliente.id")
-    @Mapping(target = "contra", ignore = true)
+    @Mapping(target = "tipoCliente", ignore = true)
     Cliente toEntidad(ClienteDto clienteDto);
 }

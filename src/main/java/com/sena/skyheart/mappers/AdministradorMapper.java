@@ -16,7 +16,6 @@ public interface AdministradorMapper {
     @Mapping(source = "ape", target = "apell")
     @Mapping(source = "corr", target = "corre")
     @Mapping(source = "dir", target = "direc")
-    @Mapping(source = "contra", target = "contras")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
     AdministradorDto toDto(Administrador administrador);
@@ -27,7 +26,6 @@ public interface AdministradorMapper {
     @Mapping(source = "apell", target = "ape")
     @Mapping(source = "corre", target = "corr")
     @Mapping(source = "direc", target = "dir")
-    @Mapping(source = "contras", target = "contra")
     @Mapping(source = "fechaNaci", target = "fechaNac")
     @Mapping(source = "tele", target = "tel")
     Administrador toEntidad(AdministradorDto administradorDto);

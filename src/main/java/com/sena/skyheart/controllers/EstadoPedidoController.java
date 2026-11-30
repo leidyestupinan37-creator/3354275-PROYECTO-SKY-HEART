@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,14 +45,6 @@ public class EstadoPedidoController {
     }
 
     // Consultar estado de pedido por ID
-    @GetMapping("/{id}")
-    public ResponseEntity<EstadoPedidoDto> consultaId(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(estadoPedidoService.buscarPorId(id));
-    }
-
-    // Consultar estado de pedido por POST
     @PostMapping("/buscar")
     public ResponseEntity<EstadoPedidoDto> consultaIdPost(
             @RequestBody EstadoPedidoDto dto) {
@@ -64,24 +55,23 @@ public class EstadoPedidoController {
         return ResponseEntity.ok(encontrado);
     }
 
-    // Actualizar estado de pedido por ID
-    @PutMapping("/{id}")
+    // Actualizar estado de pedido
+    @PutMapping("/actualizar")
     public ResponseEntity<EstadoPedidoDto> actualizar(
-            @PathVariable Long id,
             @Valid @RequestBody EstadoPedidoDto dto) {
 
         EstadoPedidoDto actualizado =
-                estadoPedidoService.actualizar(id, dto);
+                estadoPedidoService.actualizar(dto.getId(), dto);
 
         return ResponseEntity.ok(actualizado);
     }
 
     // Eliminar estado de pedido
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminar")
     public ResponseEntity<String> delete(
-            @PathVariable Long id) {
+            @RequestBody EstadoPedidoDto dto) {
 
-        estadoPedidoService.eliminar(id);
+        estadoPedidoService.eliminar(dto.getId());
 
         return ResponseEntity.ok("Estado de pedido eliminado correctamente");
     }

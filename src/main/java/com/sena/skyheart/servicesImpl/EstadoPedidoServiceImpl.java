@@ -1,72 +1,88 @@
 
 package com.sena.skyheart.servicesImpl;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 import com.sena.skyheart.dtos.EstadoPedidoDto;
 import com.sena.skyheart.mappers.EstadoPedidoMapper;
-import com.sena.skyheart.models.usuario.EstadoPedido;
+import com.sena.skyheart.models.EstadoPedido;
 import com.sena.skyheart.repository.EstadoPedidoRepository;
 import com.sena.skyheart.services.EstadoPedidoService;
 
-import jakarta.persistence.EntityNotFoundException;
-import java.util.List;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class EstadoPedidoServiceImpl implements EstadoPedidoService {
 
     private final EstadoPedidoRepository estadoPedidoRepository;
     private final EstadoPedidoMapper estadoPedidoMapper;
 
+    // 1. Registrar un nuevo estado de pedido
     @Override
     public EstadoPedidoDto guardar(EstadoPedidoDto estadoPedidoDto) {
-        EstadoPedido estadoPedido = estadoPedidoMapper.toEntidad(estadoPedidoDto);
-        estadoPedido.setId(null);
 
-        EstadoPedido guardado = estadoPedidoRepository.save(estadoPedido);
-        return estadoPedidoMapper.toDto(guardado);
+        EstadoPedido estadoPedido = estadoPedidoMapper.toEntidad(estadoPedidoDto);
+
+        estadoPedido.setId_Estado_pedido(null);
+
+        return estadoPedidoMapper.toDto(
+                estadoPedidoRepository.save(estadoPedido));
     }
 
+    // 2. Listar todos los estados de pedido
     @Override
-    @Transactional(readOnly = true)
     public List<EstadoPedidoDto> listarTodos() {
+
         return estadoPedidoRepository.findAll()
                 .stream()
                 .map(estadoPedidoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar estado de pedido por ID
     @Override
-    @Transactional(readOnly = true)
     public EstadoPedidoDto buscarPorId(Long id) {
-        EstadoPedido estadoPedido = estadoPedidoRepository.findById(id)
+
+        Integer idEstado = id.intValue();
+
+        EstadoPedido estadoPedido = estadoPedidoRepository.findById(idEstado)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Estado de pedido no encontrado con ID: " + id));
+                        "No se encontró el estado de pedido con ID: " + id));
 
         return estadoPedidoMapper.toDto(estadoPedido);
     }
 
+    // 4. Actualizar estado de pedido
     @Override
     public EstadoPedidoDto actualizar(Long id, EstadoPedidoDto estadoPedidoDto) {
-        EstadoPedido estadoPedido = estadoPedidoRepository.findById(id)
+
+        Integer idEstado = id.intValue();
+
+        EstadoPedido estadoExistente = estadoPedidoRepository.findById(idEstado)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Estado de pedido no encontrado con ID: " + id));
+                        "No se encontró el estado de pedido con ID: " + id));
 
-        estadoPedido.setNombreEstado(estadoPedidoDto.getNombreEstado());
+        EstadoPedido estadoPedido = estadoPedidoMapper.toEntidad(estadoPedidoDto);
 
-        EstadoPedido actualizado = estadoPedidoRepository.save(estadoPedido);
-        return estadoPedidoMapper.toDto(actualizado);
+        estadoExistente.setNombre(estadoPedido.getNombre());
+
+        return estadoPedidoMapper.toDto(
+                estadoPedidoRepository.save(estadoExistente));
     }
 
+    // 5. Eliminar estado de pedido
     @Override
     public void eliminar(Long id) {
-        EstadoPedido estadoPedido = estadoPedidoRepository.findById(id)
+
+        Integer idEstado = id.intValue();
+
+        EstadoPedido estadoPedido = estadoPedidoRepository.findById(idEstado)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Estado de pedido no encontrado con ID: " + id));
+                        "No se encontró el estado de pedido con ID: " + id));
 
         estadoPedidoRepository.delete(estadoPedido);
     }

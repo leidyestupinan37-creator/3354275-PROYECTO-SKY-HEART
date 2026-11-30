@@ -43,9 +43,6 @@ public class Usuario {
     @Column(name = "direccion", nullable = false, length = 20)
     private String dir;
 
-    @Column(name = "contraseña", nullable = false, length = 60)
-    private String contra;
-
     @Column(name = "fecha de nacimiento", nullable = false, length = 10)
     private String fechaNac;
 

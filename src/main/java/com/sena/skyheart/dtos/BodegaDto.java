@@ -10,10 +10,6 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-
-public class ClienteDtoResponse extends UsuarioDto {
-
-    private Integer tipoClienteId;
-    private String tipoClienteNombre;
+public class BodegaDto extends UsuarioDto {
 
 }
