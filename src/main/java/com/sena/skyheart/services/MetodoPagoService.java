@@ -14,11 +14,11 @@ public interface MetodoPagoService {
     List<MetodoPagoDto> listarTodos();
 
     // Consultar método de pago por ID
-    MetodoPagoDto buscarPorId(Long id);
+    MetodoPagoDto buscarPorId(Integer id);
 
     // Actualizar método de pago
-    MetodoPagoDto actualizar(Long id, MetodoPagoDto metodoPagoDto);
+    MetodoPagoDto actualizar(Integer id, MetodoPagoDto metodoPagoDto);
 
     // Eliminar método de pago
-    void eliminar(Long id);
+    void eliminar(Integer id);
 }

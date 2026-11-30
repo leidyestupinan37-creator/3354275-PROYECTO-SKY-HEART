@@ -3,6 +3,12 @@ package com.sena.skyheart.models.usuario;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
+
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,6 +19,10 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @Setter
 @AllArgsConstructor
+
+@PrimaryKeyJoinColumn(name = "bodega_id")
+@Getter
+@Setter
 @NoArgsConstructor
 @SuperBuilder
 public class Bodega extends Usuario {
@@ -21,5 +31,6 @@ public class Bodega extends Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "bodega_id")
     private Long bodega;
+
 
 }

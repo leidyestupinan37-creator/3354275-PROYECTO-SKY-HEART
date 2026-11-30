@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.controllers;
 
 import org.springframework.http.HttpStatus;
@@ -21,12 +22,12 @@ public class UsuarioAuthController {
 
     private final UsuarioAuthService usuarioAuthService;
 
-    // 1. Crear credenciales de usuario
+    // Crear credenciales de usuario
     @PostMapping("/registro")
     public ResponseEntity<?> crear(@RequestBody UsuarioAuthCreateDTO dto) {
 
         try {
-            UsuarioAuthResponseDto respuesta = usuarioAuthService.crear(dto);
+            UsuarioAuthResponseDto respuesta = usuarioAuthService.guardar(dto);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
 
@@ -35,7 +36,7 @@ public class UsuarioAuthController {
         }
     }
 
-    // 2. Iniciar sesión
+    // Iniciar sesión
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequestDto request) {
 

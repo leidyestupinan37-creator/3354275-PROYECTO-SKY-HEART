@@ -1,33 +1,33 @@
+
 package com.sena.skyheart.servicesImpl;
 
-import com.sena.skyheart.dtos.LoginRequestDto;
 import com.sena.skyheart.dtos.UsuarioAuthCreateDTO;
 import com.sena.skyheart.dtos.UsuarioAuthResponseDto;
+
 import com.sena.skyheart.mappers.UsuarioAuthMapper;
 import com.sena.skyheart.models.auth.Rol;
 import com.sena.skyheart.models.auth.UsuarioAuth;
 import com.sena.skyheart.models.auth.UsuarioAuthRol;
 import com.sena.skyheart.models.usuario.Usuario;
 import com.sena.skyheart.repository.RolRepository;
+
+import com.sena.skyheart.dtos.LoginRequestDto;
+import com.sena.skyheart.models.auth.UsuarioAuth;
+
 import com.sena.skyheart.repository.UsuarioAuthRepository;
-import com.sena.skyheart.repository.UsuarioRepository;
 import com.sena.skyheart.services.UsuarioAuthService;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
-private final UsuarioAuthRepository usuarioAuthRepository;
+private final Us LeiduarioAuthRepository usuarioAuthRepository;
 private final UsuarioRepository usuarioRepository;
 private final RolRepository rolRepository;
 private final UsuarioAuthMapper usuarioAuthMapper;
@@ -119,9 +119,35 @@ public List<UsuarioAuthResponseDto> listarTodos() {
 @Transactional(readOnly = true)
 public UsuarioAuthResponseDto buscarPorId(Long id) {
 
-        UsuarioAuth auth = usuarioAuthRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "UsuarioAuth no encontrado con id: " + id));
+    private final UsuarioAuthRepository usuarioAuthRepository;
+
+    // 1. Registrar usuario de autenticación
+    @Override
+    public UsuarioAuthResponseDto guardar(UsuarioAuthCreateDTO dto) {
+
+        // Pendiente: encriptar contraseña y asignar roles.
+        throw new UnsupportedOperationException(
+                "Falta implementar la creación de UsuarioAuth");
+    }
+
+    // 2. Listar todos los usuarios de autenticación
+    @Override
+    public List<UsuarioAuthResponseDto> listarTodos() {
+
+        // Pendiente: conversión mediante mapper.
+        throw new UnsupportedOperationException(
+                "Falta implementar el listado de UsuarioAuth");
+    }
+
+    // 3. Consultar usuario de autenticación por ID
+    @Override
+    public UsuarioAuthResponseDto buscarPorId(Long id) {
+
+
+        UsuarioAuth usuarioAuth = usuarioAuthRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario de autenticación con ID: " + id));
+
 
         return usuarioAuthMapper.toResponseDto(auth);
 }
@@ -192,3 +218,30 @@ public UsuarioAuthResponseDto login(LoginRequestDto request) {
         usuarioAuthRepository.deleteById(id);
 }
 }
+
+        // Pendiente: conversión mediante mapper.
+        throw new UnsupportedOperationException(
+                "Falta implementar la conversión de UsuarioAuth");
+    }
+
+    // 4. Iniciar sesión
+    @Override
+    public UsuarioAuthResponseDto login(LoginRequestDto request) {
+
+        // Pendiente: validar credenciales y contraseña.
+        throw new UnsupportedOperationException(
+                "Falta implementar el inicio de sesión");
+    }
+
+    // 5. Eliminar usuario de autenticación
+    @Override
+    public void eliminar(Long id) {
+
+        UsuarioAuth usuarioAuth = usuarioAuthRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario de autenticación con ID: " + id));
+
+        usuarioAuthRepository.delete(usuarioAuth);
+    }
+}
+

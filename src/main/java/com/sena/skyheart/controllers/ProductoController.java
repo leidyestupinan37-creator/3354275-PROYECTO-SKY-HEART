@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +30,7 @@ public class ProductoController {
     public ResponseEntity<ProductoDto> guardar(
             @Valid @RequestBody ProductoDto productoDto) {
 
-        ProductoDto productoGuardado = productoService.crearProducto(productoDto);
+        ProductoDto productoGuardado = productoService.guardar(productoDto);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -41,19 +40,10 @@ public class ProductoController {
     // Listar todos los productos
     @GetMapping
     public ResponseEntity<List<ProductoDto>> listarTodos() {
-
         return ResponseEntity.ok(productoService.listarProductos());
     }
 
     // Consultar producto por ID
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductoDto> consultaId(
-            @PathVariable Integer id) {
-
-        return ResponseEntity.ok(productoService.buscarPorId(id));
-    }
-
-    // Consultar producto por POST
     @PostMapping("/buscar")
     public ResponseEntity<ProductoDto> consultaIdPost(
             @RequestBody ProductoDto dto) {
@@ -64,24 +54,23 @@ public class ProductoController {
         return ResponseEntity.ok(encontrado);
     }
 
-    // Actualizar producto por ID
-    @PutMapping("/{id}")
+    // Actualizar producto
+    @PutMapping("/actualizar")
     public ResponseEntity<ProductoDto> actualizar(
-            @PathVariable Integer id,
             @Valid @RequestBody ProductoDto dto) {
 
         ProductoDto productoActualizado =
-                productoService.actualizarProducto(id, dto);
+                productoService.actualizarProducto(dto.getProducto(), dto);
 
         return ResponseEntity.ok(productoActualizado);
     }
 
     // Eliminar producto
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminar")
     public ResponseEntity<String> delete(
-            @PathVariable Integer id) {
+            @RequestBody ProductoDto dto) {
 
-        productoService.eliminarProducto(id);
+        productoService.eliminarProducto(dto.getProducto());
 
         return ResponseEntity.ok("Producto eliminado correctamente");
     }

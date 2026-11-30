@@ -1,72 +1,82 @@
 
 package com.sena.skyheart.servicesImpl;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 import com.sena.skyheart.dtos.MetodoPagoDto;
 import com.sena.skyheart.mappers.MetodoPagoMapper;
 import com.sena.skyheart.models.MetodoPago;
 import com.sena.skyheart.repository.MetodoPagoRepository;
 import com.sena.skyheart.services.MetodoPagoService;
 
-import jakarta.persistence.EntityNotFoundException;
-import java.util.List;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class MetodoPagoServiceImpl implements MetodoPagoService {
 
     private final MetodoPagoRepository metodoPagoRepository;
     private final MetodoPagoMapper metodoPagoMapper;
 
+    // 1. Registrar un nuevo método de pago
     @Override
     public MetodoPagoDto guardar(MetodoPagoDto metodoPagoDto) {
-        MetodoPago metodoPago = metodoPagoMapper.toEntidad(metodoPagoDto);
-        metodoPago.setId(null);
 
-        MetodoPago guardado = metodoPagoRepository.save(metodoPago);
-        return metodoPagoMapper.toDto(guardado);
+        MetodoPago metodoPago = metodoPagoMapper.toEntidad(metodoPagoDto);
+
+        metodoPago.setId_Metodo_Pago(null);
+
+        return metodoPagoMapper.toDto(
+                metodoPagoRepository.save(metodoPago));
     }
 
+    // 2. Listar todos los métodos de pago
     @Override
-    @Transactional(readOnly = true)
     public List<MetodoPagoDto> listarTodos() {
+
         return metodoPagoRepository.findAll()
                 .stream()
                 .map(metodoPagoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar método de pago por ID
     @Override
-    @Transactional(readOnly = true)
-    public MetodoPagoDto buscarPorId(Long id) {
+    public MetodoPagoDto buscarPorId(Integer id) {
+
         MetodoPago metodoPago = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Método de pago no encontrado con ID: " + id));
+                        "No se encontró el método de pago con ID: " + id));
 
         return metodoPagoMapper.toDto(metodoPago);
     }
 
+    // 4. Actualizar método de pago
     @Override
-    public MetodoPagoDto actualizar(Long id, MetodoPagoDto metodoPagoDto) {
-        MetodoPago metodoPago = metodoPagoRepository.findById(id)
+    public MetodoPagoDto actualizar(Integer id, MetodoPagoDto metodoPagoDto) {
+
+        MetodoPago metodoPagoExistente = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Método de pago no encontrado con ID: " + id));
+                        "No se encontró el método de pago con ID: " + id));
 
-        metodoPago.setNombreMetodoPago(metodoPagoDto.getNombreMetodoPago());
+        MetodoPago metodoPago = metodoPagoMapper.toEntidad(metodoPagoDto);
 
-        MetodoPago actualizado = metodoPagoRepository.save(metodoPago);
-        return metodoPagoMapper.toDto(actualizado);
+        metodoPagoExistente.setNombreMetodoPago(metodoPago.getNombreMetodoPago());
+
+        return metodoPagoMapper.toDto(
+                metodoPagoRepository.save(metodoPagoExistente));
     }
 
+    // 5. Eliminar método de pago
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
+
         MetodoPago metodoPago = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Método de pago no encontrado con ID: " + id));
+                        "No se encontró el método de pago con ID: " + id));
 
         metodoPagoRepository.delete(metodoPago);
     }

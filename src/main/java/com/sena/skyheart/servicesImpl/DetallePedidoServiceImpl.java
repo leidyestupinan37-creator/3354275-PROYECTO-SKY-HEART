@@ -1,124 +1,176 @@
-package com.sena.skyheart.servicesImpl;
 
-import com.sena.skyheart.dtos.DetallePedidoDto;
-import com.sena.skyheart.models.DetallePedido;
-import com.sena.skyheart.repository.DetallePedidoRepository;
-import com.sena.skyheart.services.DetallePedidoService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+package com.sena.skyheart.servicesImpl;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.sena.skyheart.dtos.DetallePedidoDto;
+
+import com.sena.skyheart.models.DetallePedido;
+
+import com.sena.skyheart.mappers.DetallePedidoMapper;
+import com.sena.skyheart.models.DetallePedido;
+import com.sena.skyheart.models.Pedido;
+import com.sena.skyheart.models.Producto;
+
+import com.sena.skyheart.repository.DetallePedidoRepository;
+import com.sena.skyheart.repository.PedidoRepository;
+import com.sena.skyheart.repository.ProductoRepository;
+import com.sena.skyheart.services.DetallePedidoService;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class DetallePedidoServiceImpl implements DetallePedidoService {
 
     private final DetallePedidoRepository detallePedidoRepository;
+    private final DetallePedidoMapper detallePedidoMapper;
+    private final PedidoRepository pedidoRepository;
+    private final ProductoRepository productoRepository;
 
-    public DetallePedidoServiceImpl(DetallePedidoRepository detallePedidoRepository) {
-        this.detallePedidoRepository = detallePedidoRepository;
+    // 1. Guardar detalle de pedido
+    @Override
+    public DetallePedidoDto guardar(DetallePedidoDto detallePedidoDto) {
+
+        DetallePedido detallePedido =
+                detallePedidoMapper.toEntidad(detallePedidoDto);
+
+        detallePedido.setId_Detalle_Pedido(null);
+
+        Pedido pedido = pedidoRepository.findById(detallePedidoDto.getIdPedido())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Pedido no encontrado"));
+
+        Producto producto = productoRepository.findById(detallePedidoDto.getIdProducto())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Producto no encontrado"));
+
+        detallePedido.setPedido(pedido);
+        detallePedido.setProducto(producto);
+
+        DetallePedido guardado = detallePedidoRepository.save(detallePedido);
+
+        return convertirDto(guardado);
     }
 
+    // 2. Listar todos los detalles de pedido
     @Override
     @Transactional(readOnly = true)
     public List<DetallePedidoDto> listarTodos() {
-        return detallePedidoRepository.findAll().stream()
-                .map(this::toDto)
+
+        return detallePedidoRepository.findAll()
+                .stream()
+                .map(this::convertirDto)
                 .toList();
     }
 
+    // 3. Consultar detalle de pedido por ID
     @Override
     @Transactional(readOnly = true)
     public DetallePedidoDto buscarPorId(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID del detalle de pedido no puede ser nulo");
-        }
-        DetallePedido entity = detallePedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Detalle de pedido no encontrado: " + id));
-        return toDto(entity);
+
+        DetallePedido detallePedido = detallePedidoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Detalle de pedido no encontrado: " + id));
+
+        return convertirDto(detallePedido);
     }
 
+    // 4. Actualizar detalle de pedido
     @Override
-    @Transactional
-    public DetallePedidoDto crear(DetallePedidoDto dto) {
-        if (dto == null) {
-            throw new IllegalArgumentException("Los datos del detalle de pedido no pueden ser nulos");
-        }
-        DetallePedido entity = toEntity(dto);
-        entity.setDetallePedido(null);
-        DetallePedido guardada = detallePedidoRepository.save(entity);
-        return toDto(guardada);
+    public DetallePedidoDto actualizar(Integer id, DetallePedidoDto detallePedidoDto) {
+
+        DetallePedido detallePedido = detallePedidoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Detalle de pedido no encontrado: " + id));
+
+        detallePedido.setCantidad(detallePedidoDto.getCantidad());
+        detallePedido.setPrecioVenta(detallePedidoDto.getPrecioVenta());
+
+        Pedido pedido = pedidoRepository.findById(detallePedidoDto.getIdPedido())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Pedido no encontrado"));
+
+        Producto producto = productoRepository.findById(detallePedidoDto.getIdProducto())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Producto no encontrado"));
+
+        detallePedido.setPedido(pedido);
+        detallePedido.setProducto(producto);
+
+        DetallePedido actualizado = detallePedidoRepository.save(detallePedido);
+
+        return convertirDto(actualizado);
     }
 
+    // 5. Eliminar detalle de pedido
     @Override
-    @Transactional
-    public DetallePedidoDto actualizar(Integer id, DetallePedidoDto dto) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID del detalle de pedido no puede ser nulo");
-        }
-        DetallePedido existente = detallePedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Detalle de pedido no encontrado: " + id));
-
-        existente.setCantidad(dto.getCantidad());
-        existente.setPrecioVenta(dto.getPrecioVenta());
-
-        DetallePedido actualizada = detallePedidoRepository.save(existente);
-        return toDto(actualizada);
-    }
-
-    @Override
-    @Transactional
     public void eliminar(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("El ID del detalle de pedido no puede ser nulo");
-        }
-        if (!detallePedidoRepository.existsById(id)) {
-            throw new RuntimeException("Detalle de pedido no encontrado: " + id);
-        }
-        detallePedidoRepository.deleteById(id);
+
+        DetallePedido detallePedido = detallePedidoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Detalle de pedido no encontrado: " + id));
+
+        detallePedidoRepository.delete(detallePedido);
     }
 
+    // 6. Calcular subtotal de un detalle
     @Override
     @Transactional(readOnly = true)
     public BigDecimal calcularSubtotal(Integer id) {
-        DetallePedido entity = detallePedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Detalle de pedido no encontrado: " + id));
-        return calcularSubtotalEntity(entity);
+
+        DetallePedido detallePedido = detallePedidoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Detalle de pedido no encontrado: " + id));
+
+        return calcularSubtotalEntity(detallePedido);
     }
 
+    // 7. Calcular total de todos los detalles
     @Override
     @Transactional(readOnly = true)
     public BigDecimal calcularTotalDetalles() {
-        return detallePedidoRepository.findAll().stream()
+
+        return detallePedidoRepository.findAll()
+                .stream()
                 .map(this::calcularSubtotalEntity)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    // --- Métodos auxiliares ---
+    // Método auxiliar para calcular subtotal
+    private BigDecimal calcularSubtotalEntity(DetallePedido detallePedido) {
 
-    private BigDecimal calcularSubtotalEntity(DetallePedido entity) {
-        if (entity.getPrecioVenta() == null || entity.getCantidad() == null) {
+        if (detallePedido.getCantidad() == null ||
+                detallePedido.getPrecioVenta() == null) {
             return BigDecimal.ZERO;
         }
-        BigDecimal precio = BigDecimal.valueOf(entity.getPrecioVenta().doubleValue());
-        BigDecimal cantidad = BigDecimal.valueOf(entity.getCantidad());
-        return precio.multiply(cantidad);
+
+        return BigDecimal.valueOf(detallePedido.getPrecioVenta())
+                .multiply(BigDecimal.valueOf(detallePedido.getCantidad()));
     }
 
-    private DetallePedidoDto toDto(DetallePedido entity) {
-        DetallePedidoDto dto = new DetallePedidoDto();
-        dto.setDetallePedido(entity.getDetallePedido());
-        dto.setCantidad(entity.getCantidad());
-        dto.setPrecioVenta(entity.getPrecioVenta());
-        dto.setSubtotal(calcularSubtotalEntity(entity));
+    // Método auxiliar para convertir a DTO
+    private DetallePedidoDto convertirDto(DetallePedido detallePedido) {
+
+        DetallePedidoDto dto = detallePedidoMapper.toDto(detallePedido);
+
+        dto.setIdDetallePedido(detallePedido.getId_Detalle_Pedido());
+        dto.setSubtotal(calcularSubtotalEntity(detallePedido));
+
+        if (detallePedido.getPedido() != null) {
+            dto.setIdPedido(detallePedido.getPedido().getId_pedido());
+        }
+
+        if (detallePedido.getProducto() != null) {
+            dto.setIdProducto(detallePedido.getProducto().getId_pro());
+        }
+
         return dto;
-    }
-
-    private DetallePedido toEntity(DetallePedidoDto dto) {
-        DetallePedido entity = new DetallePedido();
-        entity.setDetallePedido(dto.getDetallePedido());
-        entity.setCantidad(dto.getCantidad());
-        entity.setPrecioVenta(dto.getPrecioVenta());
-        return entity;
     }
 }
