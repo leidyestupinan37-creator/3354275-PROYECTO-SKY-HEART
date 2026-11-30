@@ -21,4 +21,3 @@ public interface BodegaService {
 
     // Eliminar bodega
     void eliminar(Long id);
-}

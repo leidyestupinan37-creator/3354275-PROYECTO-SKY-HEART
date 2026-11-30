@@ -1,3 +1,7 @@
+package com.sena.skyheart.repository;
+
+import com.sena.skyheart.models.usuario.Bodega;
+
 
 package com.sena.skyheart.repository;
 
@@ -9,4 +13,3 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BodegaRepository extends JpaRepository<Bodega, Long> {
 
-}

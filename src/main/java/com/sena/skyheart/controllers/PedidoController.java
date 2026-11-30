@@ -48,6 +48,24 @@ public class PedidoController {
                 .body(creado);
     }
 
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PedidoDto> actualizar(@PathVariable Integer id,
+            @RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.actualizar(id, dto));
+    }
+
+    @PatchMapping("/{id}/total")
+    public ResponseEntity<BigDecimal> calcularTotal(@PathVariable Integer id,
+            @RequestParam BigDecimal monto) {
+        return ResponseEntity.ok(pedidoService.calcularTotal(id, monto));
+    }
+
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<PedidoDto> cambiarEstado(@PathVariable Integer id,
+            @RequestParam String estado) {
+        return ResponseEntity.ok(pedidoService.cambiarEstado(id, estado));
+
     // Actualizar un pedido
     @PutMapping("/actualizar")
     public ResponseEntity<PedidoDto> actualizar(
@@ -76,6 +94,7 @@ public class PedidoController {
         return ResponseEntity.ok(
                 pedidoService.cambiarEstado(dto.getPedido(), dto.getEstado())
         );
+
     }
 
     // Eliminar un pedido

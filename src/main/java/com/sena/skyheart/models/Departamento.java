@@ -19,7 +19,11 @@ public class Departamento {
 
     @Id
     @Column(name = "codigo", length = 2)
+
+    private String id_codi;
+
     private String codigo;
+
 
     @Column(name = "nombre", nullable = false, length = 80)
     private String nombre;
