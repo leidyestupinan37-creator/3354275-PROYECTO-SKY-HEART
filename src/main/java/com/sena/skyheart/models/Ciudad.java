@@ -1,4 +1,4 @@
-package com.sena.skyheart.models.usuario;
+package com.sena.skyheart.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +21,7 @@ public class Ciudad {
 
     @Id
     @Column(name = "codigo", length = 5)
-    private String codigo;
+    private String id_codigo;
 
     @Column(name = "nombre", nullable = false, length = 100)
     private String nomb;
@@ -30,7 +30,4 @@ public class Ciudad {
     @JoinColumn(name = "departamento_codigo", nullable = false)
     private Departamento departamento;
 
-    public static Ciudad crear() {
-    return new Ciudad();
-}
 }

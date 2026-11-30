@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,42 +45,33 @@ public class MetodoPagoController {
     }
 
     // Consultar método de pago por ID
-    @GetMapping("/{id}")
-    public ResponseEntity<MetodoPagoDto> consultaId(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(metodoPagoService.buscarPorId(id));
-    }
-
-    // Consultar método de pago por POST
     @PostMapping("/buscar")
     public ResponseEntity<MetodoPagoDto> consultaIdPost(
             @RequestBody MetodoPagoDto dto) {
 
         MetodoPagoDto encontrado =
-                metodoPagoService.buscarPorId(dto.getId());
+                metodoPagoService.buscarPorId(dto.getId().intValue());
 
         return ResponseEntity.ok(encontrado);
     }
 
-    // Actualizar método de pago por ID
-    @PutMapping("/{id}")
+    // Actualizar método de pago
+    @PutMapping("/actualizar")
     public ResponseEntity<MetodoPagoDto> actualizar(
-            @PathVariable Long id,
             @Valid @RequestBody MetodoPagoDto dto) {
 
         MetodoPagoDto actualizado =
-                metodoPagoService.actualizar(id, dto);
+                metodoPagoService.actualizar(dto.getId().intValue(), dto);
 
         return ResponseEntity.ok(actualizado);
     }
 
     // Eliminar método de pago
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminar")
     public ResponseEntity<String> delete(
-            @PathVariable Long id) {
+            @RequestBody MetodoPagoDto dto) {
 
-        metodoPagoService.eliminar(id);
+        metodoPagoService.eliminar(dto.getId().intValue());
 
         return ResponseEntity.ok("Método de pago eliminado correctamente");
     }

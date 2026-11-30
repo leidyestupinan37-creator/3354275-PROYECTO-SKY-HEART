@@ -1,6 +1,13 @@
 
 package com.sena.skyheart.servicesImpl;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 import com.sena.skyheart.dtos.DomiciliarioDto;
 import com.sena.skyheart.dtos.DomiciliarioDtoResponse;
 import com.sena.skyheart.mappers.DomiciliarioMapper;
@@ -8,38 +15,26 @@ import com.sena.skyheart.models.usuario.Domiciliario;
 import com.sena.skyheart.repository.DomiciliarioRepository;
 import com.sena.skyheart.services.DomiciliarioService;
 
-import jakarta.persistence.EntityNotFoundException;
-
-import java.util.List;
-
-import lombok.RequiredArgsConstructor;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class DomiciliarioServiceImpl implements DomiciliarioService {
 
     private final DomiciliarioRepository domiciliarioRepository;
     private final DomiciliarioMapper domiciliarioMapper;
 
-    // Registrar domiciliario
+    // 1. Registrar un nuevo domiciliario
     @Override
     public DomiciliarioDtoResponse guardar(DomiciliarioDto domiciliarioDto) {
 
         Domiciliario domiciliario = domiciliarioMapper.toEntidad(domiciliarioDto);
-        domiciliario.setDomiciliario(null);
+        domiciliario.setId(null);
 
-        Domiciliario domiciliarioGuardado = domiciliarioRepository.save(domiciliario);
-
-        return domiciliarioMapper.toDto(domiciliarioGuardado);
+        return domiciliarioMapper.toDto(
+                domiciliarioRepository.save(domiciliario));
     }
 
-    // Listar todos los domiciliarios
+    // 2. Listar todos los domiciliarios
     @Override
-    @Transactional(readOnly = true)
     public List<DomiciliarioDtoResponse> listarTodos() {
 
         return domiciliarioRepository.findAll()
@@ -48,42 +43,41 @@ public class DomiciliarioServiceImpl implements DomiciliarioService {
                 .toList();
     }
 
-    // Buscar por ID
+    // 3. Consultar domiciliario por ID
     @Override
-    @Transactional(readOnly = true)
     public DomiciliarioDtoResponse buscarPorId(Long id) {
 
         Domiciliario domiciliario = domiciliarioRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Domiciliario no encontrado con ID: " + id));
+                        "No se encontró el domiciliario con ID: " + id));
 
         return domiciliarioMapper.toDto(domiciliario);
     }
 
-    // Actualizar domiciliario
+    // 4. Actualizar domiciliario
     @Override
     public DomiciliarioDtoResponse actualizar(Long id, DomiciliarioDto domiciliarioDto) {
 
+        Domiciliario domiciliarioExistente = domiciliarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el domiciliario con ID: " + id));
+
+        Domiciliario domiciliario = domiciliarioMapper.toEntidad(domiciliarioDto);
+
+        domiciliarioExistente.setZonaEntrega(domiciliario.getZonaEntrega());
+
+        return domiciliarioMapper.toDto(
+                domiciliarioRepository.save(domiciliarioExistente));
+    }
+
+    // 5. Eliminar domiciliario
+    @Override
+    public void eliminar(Long id) {
+
         Domiciliario domiciliario = domiciliarioRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Domiciliario no encontrado con ID: " + id));
+                        "No se encontró el domiciliario con ID: " + id));
 
-        domiciliario.setNombre(domiciliarioDto.getNombre());
-        domiciliario.setZonaEntrega(domiciliarioDto.getZonaEntrega());
-        domiciliario.setTelefono(domiciliarioDto.getTelefono());
-
-        Domiciliario actualizado = domiciliarioRepository.save(domiciliario);
-
-        return domiciliarioMapper.toDto(actualizado);
+        domiciliarioRepository.delete(domiciliario);
     }
-// Eliminar domiciliario
-@Override
-public void eliminar(Long id) {
-
-    Domiciliario domiciliario = domiciliarioRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException(
-                    "Domiciliario no encontrado con ID: " + id));
-
-    domiciliarioRepository.delete(domiciliario);
-}
 }

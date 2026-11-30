@@ -5,116 +5,112 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 import com.sena.skyheart.dtos.PedidoDto;
-import com.sena.skyheart.models.usuario.Pedido;
+import com.sena.skyheart.mappers.PedidoMapper;
+import com.sena.skyheart.models.Pedido;
 import com.sena.skyheart.repository.PedidoRepository;
 import com.sena.skyheart.services.PedidoService;
 
 @Service
-@Transactional
+@RequiredArgsConstructor
 public class PedidoServiceImpl implements PedidoService {
 
     private final PedidoRepository pedidoRepository;
+    private final PedidoMapper pedidoMapper;
 
-    public PedidoServiceImpl(PedidoRepository pedidoRepository) {
-        this.pedidoRepository = pedidoRepository;
+    // 1. Registrar un nuevo pedido
+    @Override
+    public PedidoDto guardar(PedidoDto pedidoDto) {
+
+        Pedido pedido = pedidoMapper.toEntity(pedidoDto);
+
+        pedido.setId_pedido(null);
+
+        return pedidoMapper.toDto(
+                pedidoRepository.save(pedido));
     }
 
+    // 2. Listar todos los pedidos
     @Override
-    @Transactional(readOnly = true)
     public List<PedidoDto> listarTodos() {
+
         return pedidoRepository.findAll()
                 .stream()
-                .map(this::convertirDto)
+                .map(pedidoMapper::toDto)
                 .toList();
     }
 
+    // 3. Consultar pedido por ID
     @Override
-    @Transactional(readOnly = true)
     public PedidoDto buscarPorId(Integer id) {
+
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Pedido no encontrado: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el pedido con ID: " + id));
 
-        return convertirDto(pedido);
+        return pedidoMapper.toDto(pedido);
     }
 
+    // 4. Actualizar pedido
     @Override
-    public PedidoDto crear(PedidoDto dto) {
-        Pedido pedido = new Pedido();
+    public PedidoDto actualizar(Integer id, PedidoDto pedidoDto) {
 
-        pedido.setNumeroPedido(dto.getNumeroPedido());
-        pedido.setFechaPedido(dto.getFechaPedido());
-        pedido.setEstado(dto.getEstado());
-        pedido.setTotal(dto.getTotal());
+        Pedido pedidoExistente = pedidoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el pedido con ID: " + id));
 
-        Pedido guardado = pedidoRepository.save(pedido);
+        Pedido pedido = pedidoMapper.toEntity(pedidoDto);
 
-        return convertirDto(guardado);
+        pedidoExistente.setNumero(pedido.getNumero());
+        pedidoExistente.setFecha(pedido.getFecha());
+        pedidoExistente.setEstado(pedido.getEstado());
+        pedidoExistente.setTotal(pedido.getTotal());
+
+        return pedidoMapper.toDto(
+                pedidoRepository.save(pedidoExistente));
     }
 
-    @Override
-    public PedidoDto actualizar(Integer id, PedidoDto dto) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Pedido no encontrado: " + id));
-
-        pedido.setNumeroPedido(dto.getNumeroPedido());
-        pedido.setFechaPedido(dto.getFechaPedido());
-        pedido.setEstado(dto.getEstado());
-        pedido.setTotal(dto.getTotal());
-
-        Pedido actualizado = pedidoRepository.save(pedido);
-
-        return convertirDto(actualizado);
-    }
-
+    // 5. Eliminar pedido
     @Override
     public void eliminar(Integer id) {
+
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Pedido no encontrado: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el pedido con ID: " + id));
 
         pedidoRepository.delete(pedido);
     }
 
+    // 6. Calcular total del pedido
     @Override
     public BigDecimal calcularTotal(Integer id, BigDecimal montoCalculado) {
+
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Pedido no encontrado: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el pedido con ID: " + id));
 
         pedido.setTotal(montoCalculado);
 
-        Pedido actualizado = pedidoRepository.save(pedido);
+        pedidoRepository.save(pedido);
 
-        return actualizado.getTotal();
+        return pedido.getTotal();
     }
 
+    // 7. Cambiar estado del pedido
     @Override
     public PedidoDto cambiarEstado(Integer id, String nuevoEstado) {
+
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Pedido no encontrado: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el pedido con ID: " + id));
 
         pedido.setEstado(nuevoEstado);
 
-        Pedido actualizado = pedidoRepository.save(pedido);
-
-        return convertirDto(actualizado);
-    }
-
-    private PedidoDto convertirDto(Pedido pedido) {
-        PedidoDto dto = new PedidoDto();
-
-        dto.setPedido(pedido.getPedido());
-        dto.setNumeroPedido(pedido.getNumeroPedido());
-        dto.setFechaPedido(pedido.getFechaPedido());
-        dto.setEstado(pedido.getEstado());
-        dto.setTotal(pedido.getTotal());
-
-        return dto;
+        return pedidoMapper.toDto(
+                pedidoRepository.save(pedido));
     }
 }

@@ -2,7 +2,6 @@
 package com.sena.skyheart.services;
 
 import java.util.List;
-
 import com.sena.skyheart.dtos.IngresoDto;
 
 public interface IngresoService {
@@ -14,11 +13,11 @@ public interface IngresoService {
     List<IngresoDto> listarTodos();
 
     // Consultar ingreso por número
-    IngresoDto buscarPorId(Long id);
+    IngresoDto buscarPorId(Integer id);
 
     // Actualizar ingreso
-    IngresoDto actualizar(Long id, IngresoDto ingresoDto);
+    IngresoDto actualizar(Integer id, IngresoDto ingresoDto);
 
     // Eliminar ingreso
-    void eliminar(Long id);
+    void eliminar(Integer id);
 }

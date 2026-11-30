@@ -1,5 +1,5 @@
 
-package com.sena.skyheart.models.usuario.auth;
+package com.sena.skyheart.models.auth;
 
 import com.sena.skyheart.models.usuario.Usuario;
 
@@ -62,12 +62,4 @@ public class UsuarioAuth {
     @Builder.Default
     private Set<UsuarioAuthRol> roles = new HashSet<>();
 
-    public void agregarRol(UsuarioAuthRol rolAsignado) {
-        if (rolAsignado == null) {
-            return;
-        }
-
-        rolAsignado.setUsuarioAuth(this);
-        this.roles.add(rolAsignado);
-    }
 }
