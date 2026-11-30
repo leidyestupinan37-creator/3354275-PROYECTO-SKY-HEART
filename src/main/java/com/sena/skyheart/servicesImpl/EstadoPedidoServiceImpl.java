@@ -45,8 +45,7 @@ public class EstadoPedidoServiceImpl implements EstadoPedidoService {
     public EstadoPedidoDto buscarPorId(Long id) {
         EstadoPedido estadoPedido = estadoPedidoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Estado de pedido no encontrado con ID: " + id));
-
+                        "Estado de pedido no encontrado: " + id));
         return estadoPedidoMapper.toDto(estadoPedido);
     }
 
