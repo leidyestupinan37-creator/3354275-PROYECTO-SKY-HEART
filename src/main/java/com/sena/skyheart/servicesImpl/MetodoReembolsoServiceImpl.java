@@ -30,7 +30,7 @@ public class MetodoReembolsoServiceImpl implements MetodoReembolsoService {
 
     @Override
     public List<MetodoReembolsoDto> listarActivos() {
-        return metodoReembolsoRepository.findByActivoTrue()
+        return metodoReembolsoRepository.findByActTrue()
                 .stream()
                 .map(metodoReembolsoMapper::toDto)
                 .toList();
