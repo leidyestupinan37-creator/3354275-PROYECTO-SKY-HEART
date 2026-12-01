@@ -15,7 +15,7 @@ import lombok.Setter;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UsuarioAuthCreateDTO {
+public class UsuarioAuthCreateDto {
 
     @NotNull(message = "El id del usuario es obligatorio")
     private Long usuarioId;
