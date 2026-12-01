@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sena.skyheart.dtos.LoginRequestDto;
-import com.sena.skyheart.dtos.UsuarioAuthCreateDTO;
+import com.sena.skyheart.dtos.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.UsuarioAuthResponseDto;
 import com.sena.skyheart.services.UsuarioAuthService;
 
@@ -24,7 +24,7 @@ public class UsuarioAuthController {
 
     // Crear credenciales de usuario
     @PostMapping("/registro")
-    public ResponseEntity<?> crear(@RequestBody UsuarioAuthCreateDTO dto) {
+    public ResponseEntity<?> crear(@RequestBody UsuarioAuthCreateDto dto) {
 
         try {
             UsuarioAuthResponseDto respuesta = usuarioAuthService.guardar(dto);

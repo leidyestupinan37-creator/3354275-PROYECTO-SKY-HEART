@@ -27,7 +27,7 @@ public class EstadoPedidoServiceImpl implements EstadoPedidoService {
 
         EstadoPedido estadoPedido = estadoPedidoMapper.toEntidad(estadoPedidoDto);
 
-        estadoPedido.setId_Estado_pedido(null);
+        estadoPedido.setId_EstaPe(null);
 
         return estadoPedidoMapper.toDto(
                 estadoPedidoRepository.save(estadoPedido));

@@ -1,7 +1,7 @@
 
 package com.sena.skyheart.servicesImpl;
 
-import com.sena.skyheart.dtos.UsuarioAuthCreateDTO;
+import com.sena.skyheart.dtos.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.UsuarioAuthResponseDto;
 
 import com.sena.skyheart.mappers.UsuarioAuthMapper;
@@ -123,7 +123,7 @@ public UsuarioAuthResponseDto buscarPorId(Long id) {
 
     // 1. Registrar usuario de autenticación
     @Override
-    public UsuarioAuthResponseDto guardar(UsuarioAuthCreateDTO dto) {
+    public UsuarioAuthResponseDto guardar(UsuarioAuthCreateDto dto) {
 
         // Pendiente: encriptar contraseña y asignar roles.
         throw new UnsupportedOperationException(
