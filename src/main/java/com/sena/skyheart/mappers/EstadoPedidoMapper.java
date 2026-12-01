@@ -1,8 +1,7 @@
-
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.EstadoPedidoDto;
-import com.sena.skyheart.models.usuario.EstadoPedido;
+import com.sena.skyheart.models.EstadoPedido;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,12 +10,12 @@ import org.mapstruct.Mapping;
 public interface EstadoPedidoMapper {
 
     // De EstadoPedido a EstadoPedidoDto
-    @Mapping(source = "id", target = "id")
-    @Mapping(source = "nombreEstado", target = "nombreEstado")
+    @Mapping(source = "id_Estado_pedido", target = "id")
+    @Mapping(source = "nombre", target = "nombreEstado")
     EstadoPedidoDto toDto(EstadoPedido estadoPedido);
 
     // De EstadoPedidoDto a EstadoPedido
-    @Mapping(target = "id", ignore = true)
-    @Mapping(source = "nombreEstado", target = "nombreEstado")
+    @Mapping(source = "nombreEstado", target = "nombre")
+    @Mapping(target = "id_Estado_pedido", ignore = true)
     EstadoPedido toEntidad(EstadoPedidoDto estadoPedidoDto);
 }

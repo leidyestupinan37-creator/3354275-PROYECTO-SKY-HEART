@@ -1,15 +1,30 @@
 package com.sena.skyheart.services;
 
-import com.sena.skyheart.dtos.PedidoDto;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.sena.skyheart.dtos.PedidoDto;
+
 public interface PedidoService {
+
+    // Registrar un nuevo pedido
+    PedidoDto guardar(PedidoDto pedidoDto);
+
+    // Listar todos los pedidos
     List<PedidoDto> listarTodos();
+
+    // Consultar pedido por ID
     PedidoDto buscarPorId(Integer id);
-    PedidoDto crear(PedidoDto dto);
-    PedidoDto actualizar(Integer id, PedidoDto dto);
+
+    // Actualizar pedido
+    PedidoDto actualizar(Integer id, PedidoDto pedidoDto);
+
+    // Eliminar pedido
     void eliminar(Integer id);
+
+    // Calcular total del pedido
     BigDecimal calcularTotal(Integer id, BigDecimal montoCalculado);
+
+    // Cambiar estado del pedido
     PedidoDto cambiarEstado(Integer id, String nuevoEstado);
 }

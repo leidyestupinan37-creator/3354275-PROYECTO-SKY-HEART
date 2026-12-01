@@ -1,4 +1,4 @@
-package com.sena.skyheart.models.usuario.auth;
+package com.sena.skyheart.models.auth;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

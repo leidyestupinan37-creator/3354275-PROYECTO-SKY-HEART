@@ -6,17 +6,21 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import com.sena.skyheart.dtos.ProductoDto;
-import com.sena.skyheart.models.usuario.Producto;
+import com.sena.skyheart.models.Producto;
 
 @Mapper(componentModel = "spring")
 public interface ProductoMapper {
 
-    @Mapping(source = "categoria.categoria", target = "fkCategoria")
-    ProductoDto ConvierteaDto(Producto producto);
+    // De Producto a ProductoDto
+    @Mapping(source = "id_pro", target = "producto")
+    @Mapping(source = "precio", target = "precioProducto")
+    ProductoDto toDto(Producto producto);
 
-    @Mapping(target = "producto", ignore = true)
-    @Mapping(target = "categoria", ignore = true)
-    Producto ToEntidad(ProductoDto productoDto);
+    // De ProductoDto a Producto
+    @Mapping(source = "producto", target = "id_pro")
+    @Mapping(source = "precioProducto", target = "precio")
+    Producto toEntidad(ProductoDto productoDto);
 
+    // Convertir lista de productos
     List<ProductoDto> toDtoList(List<Producto> productos);
 }

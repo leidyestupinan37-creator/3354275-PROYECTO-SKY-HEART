@@ -1,8 +1,7 @@
-
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.IngresoDto;
-import com.sena.skyheart.models.usuario.Ingreso;
+import com.sena.skyheart.models.Ingreso;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,18 +10,13 @@ import org.mapstruct.Mapping;
 public interface IngresoMapper {
 
     // De Ingreso a IngresoDto
-    @Mapping(source = "numero", target = "numero")
-    @Mapping(source = "fecha", target = "fecha")
-    @Mapping(source = "usuario", target = "usuario")
-    @Mapping(source = "nombreProducto", target = "nombreProducto")
-    @Mapping(source = "factura", target = "factura")
+    @Mapping(source = "id_numero", target = "numero")
+    @Mapping(source = "usuario.nom", target = "usuario")
+    @Mapping(target = "nombreProducto", ignore = true)
     IngresoDto toDto(Ingreso ingreso);
 
     // De IngresoDto a Ingreso
-    @Mapping(target = "numero", ignore = true)
-    @Mapping(source = "fecha", target = "fecha")
-    @Mapping(source = "usuario", target = "usuario")
-    @Mapping(source = "nombreProducto", target = "nombreProducto")
-    @Mapping(source = "factura", target = "factura")
+    @Mapping(source = "numero", target = "id_numero")
+    @Mapping(target = "usuario", ignore = true)
     Ingreso toEntidad(IngresoDto ingresoDto);
 }

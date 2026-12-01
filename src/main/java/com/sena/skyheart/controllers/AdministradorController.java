@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.controllers;
 
 import java.util.List;
@@ -6,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sena.skyheart.dtos.AdministradorDto;
-
 import com.sena.skyheart.services.AdministradorService;
 
 import jakarta.validation.Valid;
@@ -27,49 +26,40 @@ public class AdministradorController {
 
     private final AdministradorService administradorService;
 
+    // Guardar administrador
     @PostMapping
-    public ResponseEntity <AdministradorDto> Guardar (@Valid @RequestBody AdministradorDto administradorDto) {
+    public ResponseEntity<AdministradorDto> Guardar(@Valid @RequestBody AdministradorDto administradorDto) {
         AdministradorDto administradorGuardado = administradorService.guardar(administradorDto);
         return ResponseEntity
-        .status(HttpStatus.CREATED)
-        .body(administradorGuardado);
+                .status(HttpStatus.CREATED)
+                .body(administradorGuardado);
     }
-    
-    //listar Administradores
+
+    // Listar administradores
     @GetMapping
     public ResponseEntity<List<AdministradorDto>> ListarTodos() {
         return ResponseEntity.ok(administradorService.listarTodos());
     }
-    
-    //Consultar administrador por Id
-    @GetMapping("/{id}")
-    public ResponseEntity<AdministradorDto> consultaId(@PathVariable Long id){
-        return ResponseEntity.ok(administradorService.buscarPorId(id));
-    }
 
-    //Consultar administrador por Post
+    // Consultar administrador por ID
     @PostMapping("/buscar")
-    public ResponseEntity<AdministradorDto> consultarIdPost(@RequestBody AdministradorDto dto){
+    public ResponseEntity<AdministradorDto> consultarIdPost(@RequestBody AdministradorDto dto) {
         AdministradorDto encontrado = administradorService.buscarPorId(dto.getId());
         return ResponseEntity.ok(encontrado);
     }
 
-   //Actualizar administrador
-    @PutMapping("/{id}")
-    public ResponseEntity<AdministradorDto> update(@PathVariable Long id, @RequestBody AdministradorDto administradorDto) {
-        AdministradorDto administradorActualizado = administradorService.actualizar(id, administradorDto);
-        return ResponseEntity.ok(administradorActualizado);
-    }
-
+    // Actualizar administrador
     @PutMapping("/actualizar")
     public ResponseEntity<AdministradorDto> update(@RequestBody AdministradorDto administradorDto) {
-        AdministradorDto administradorActualizado = administradorService.actualizar(administradorDto.getId(), administradorDto);
+        AdministradorDto administradorActualizado = administradorService.actualizar(
+                administradorDto.getId(), administradorDto);
         return ResponseEntity.ok(administradorActualizado);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable Long id, @RequestBody AdministradorDto administradorDto) {
-        administradorService.eliminar(id);
+    // Eliminar administrador
+    @DeleteMapping("/eliminar")
+    public ResponseEntity<String> delete(@RequestBody AdministradorDto administradorDto) {
+        administradorService.eliminar(administradorDto.getId());
         return ResponseEntity.ok("Administrador eliminado correctamente");
     }
 }
