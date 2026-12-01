@@ -15,7 +15,7 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "estados_pedido")
+@Table(name = "estado_pedido")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -26,7 +26,7 @@ public class EstadoPedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_estado_pedido")
-    private Integer id_Estado_pedido;
+    private Integer id_EstaPe;
 
     @Column(name = "nombre_estado", nullable = false)
     private String nombre;

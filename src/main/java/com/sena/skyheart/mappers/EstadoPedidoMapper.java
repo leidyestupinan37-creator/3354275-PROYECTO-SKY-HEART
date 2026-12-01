@@ -10,12 +10,12 @@ import org.mapstruct.Mapping;
 public interface EstadoPedidoMapper {
 
     // De EstadoPedido a EstadoPedidoDto
-    @Mapping(source = "id_Estado_pedido", target = "id")
+    @Mapping(source = "id_EstaPe", target = "id")
     @Mapping(source = "nombre", target = "nombreEstado")
     EstadoPedidoDto toDto(EstadoPedido estadoPedido);
 
     // De EstadoPedidoDto a EstadoPedido
     @Mapping(source = "nombreEstado", target = "nombre")
-    @Mapping(target = "id_Estado_pedido", ignore = true)
+    @Mapping(target = "id_EstaPe", ignore = true)
     EstadoPedido toEntidad(EstadoPedidoDto estadoPedidoDto);
 }

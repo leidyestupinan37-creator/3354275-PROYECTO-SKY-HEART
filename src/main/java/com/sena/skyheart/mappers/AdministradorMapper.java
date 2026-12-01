@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.mappers;
 
 import org.mapstruct.Mapper;
@@ -18,6 +17,7 @@ public interface AdministradorMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
+    @Mapping(target = "contras", ignore = true)
     AdministradorDto toDto(Administrador administrador);
 
     // Convertir de DTO a Entidad
