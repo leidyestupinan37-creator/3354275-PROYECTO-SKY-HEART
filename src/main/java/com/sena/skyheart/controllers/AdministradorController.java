@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.controllers;
 
 import java.util.List;
@@ -7,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/administradores")
+@RequestMapping("/api/administrador")
 @RequiredArgsConstructor
 public class AdministradorController {
 
@@ -46,6 +46,15 @@ public class AdministradorController {
     public ResponseEntity<AdministradorDto> consultarIdPost(@RequestBody AdministradorDto dto) {
         AdministradorDto encontrado = administradorService.buscarPorId(dto.getId());
         return ResponseEntity.ok(encontrado);
+    }
+
+    // Actualizar administrador por ID en la ruta
+    @PutMapping("/{id}")
+    public ResponseEntity<AdministradorDto> actualizarPorId(
+            @PathVariable Long id,
+            @RequestBody AdministradorDto administradorDto) {
+        AdministradorDto administradorActualizado = administradorService.actualizar(id, administradorDto);
+        return ResponseEntity.ok(administradorActualizado);
     }
 
     // Actualizar administrador

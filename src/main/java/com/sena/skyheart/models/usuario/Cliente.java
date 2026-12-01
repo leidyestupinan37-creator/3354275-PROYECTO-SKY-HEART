@@ -2,9 +2,6 @@ package com.sena.skyheart.models.usuario;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -23,11 +20,9 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class Cliente extends Usuario {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "tipo_cliente", nullable = false)
-    private TiposCliente tipoCliente;
+    @Column(name = "tipo_cliente", nullable = false)
+    private Integer tipoCliente;
 
     @Column(name = "barrio", nullable = false, length = 100)
     private String barrio;
-
 }

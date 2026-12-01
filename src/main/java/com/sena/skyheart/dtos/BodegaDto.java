@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.dtos;
 
 import lombok.Getter;
@@ -12,4 +11,5 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class BodegaDto extends UsuarioDto {
 
+    private Long bodega;
 }

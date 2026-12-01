@@ -9,7 +9,6 @@ import com.sena.skyheart.models.usuario.Administrador;
 @Mapper(componentModel = "spring")
 public interface AdministradorMapper {
 
-    // Convertir de Entidad a DTO Response
     @Mapping(source = "numIde", target = "numIden")
     @Mapping(source = "nom", target = "nomb")
     @Mapping(source = "ape", target = "apell")
@@ -17,10 +16,8 @@ public interface AdministradorMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
-    @Mapping(target = "contras", ignore = true)
     AdministradorDto toDto(Administrador administrador);
 
-    // Convertir de DTO a Entidad
     @Mapping(source = "numIden", target = "numIde")
     @Mapping(source = "nomb", target = "nom")
     @Mapping(source = "apell", target = "ape")
@@ -28,5 +25,6 @@ public interface AdministradorMapper {
     @Mapping(source = "direc", target = "dir")
     @Mapping(source = "fechaNaci", target = "fechaNac")
     @Mapping(source = "tele", target = "tel")
+    @Mapping(target = "id", ignore = true)
     Administrador toEntidad(AdministradorDto administradorDto);
 }

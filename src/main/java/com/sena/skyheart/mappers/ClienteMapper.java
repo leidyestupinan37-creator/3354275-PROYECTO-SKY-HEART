@@ -8,13 +8,26 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = UsuarioMapper.class)
 public interface ClienteMapper {
 
-    // Convertir de Entidad a DTO
-    @Mapping(source = "tipoCliente.id", target = "tipoClienteId")
-    @Mapping(source = "tipoCliente.nombre", target = "tipoClienteNombre")
+    // De Cliente a ClienteDto
+    @Mapping(source = "numIde", target = "numIden")
+    @Mapping(source = "nom", target = "nomb")
+    @Mapping(source = "ape", target = "apell")
+    @Mapping(source = "corr", target = "corre")
+    @Mapping(source = "dir", target = "direc")
+    @Mapping(source = "fechaNac", target = "fechaNaci")
+    @Mapping(source = "tel", target = "tele")
+    @Mapping(source = "tipoCliente", target = "tipoClienteId")
     ClienteDto toDto(Cliente cliente);
 
-    // Convertir de DTO a Entidad
-    @Mapping(source = "tipoClienteId", target = "tipoCliente.id")
-    @Mapping(target = "tipoCliente", ignore = true)
+    // De ClienteDto a Cliente
+    @Mapping(source = "numIden", target = "numIde")
+    @Mapping(source = "nomb", target = "nom")
+    @Mapping(source = "apell", target = "ape")
+    @Mapping(source = "corre", target = "corr")
+    @Mapping(source = "direc", target = "dir")
+    @Mapping(source = "fechaNaci", target = "fechaNac")
+    @Mapping(source = "tele", target = "tel")
+    @Mapping(source = "tipoClienteId", target = "tipoCliente")
+    @Mapping(target = "id", ignore = true)
     Cliente toEntidad(ClienteDto clienteDto);
 }

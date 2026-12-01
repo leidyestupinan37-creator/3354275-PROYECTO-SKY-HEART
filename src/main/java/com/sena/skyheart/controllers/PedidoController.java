@@ -28,63 +28,83 @@ public class PedidoController {
 
     // Buscar pedido por ID
     @PostMapping("/buscar")
-    public ResponseEntity<PedidoDto> buscarPorId(
-            @RequestBody PedidoDto dto) {
-
-        return ResponseEntity.ok(
-                pedidoService.buscarPorId(dto.getPedido())
-        );
+    public ResponseEntity<PedidoDto> buscarPorId(@RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.buscarPorId(dto.getPedido()));
     }
 
     // Crear un pedido
     @PostMapping
-    public ResponseEntity<PedidoDto> crear(
-            @RequestBody PedidoDto dto) {
-
+    public ResponseEntity<PedidoDto> crear(@RequestBody PedidoDto dto) {
         PedidoDto creado = pedidoService.guardar(dto);
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(creado);
+
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<PedidoDto> actualizar(@PathVariable Integer id,
+            @RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.actualizar(id, dto));
     }
 
-    // Actualizar un pedido
+    @PatchMapping("/{id}/total")
+    public ResponseEntity<BigDecimal> calcularTotal(@PathVariable Integer id,
+            @RequestParam BigDecimal monto) {
+        return ResponseEntity.ok(pedidoService.calcularTotal(id, monto));
+    }
+
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<PedidoDto> cambiarEstado(@PathVariable Integer id,
+            @RequestParam String estado) {
+        return ResponseEntity.ok(pedidoService.cambiarEstado(id, estado));
+    }
+
+    // Actualizar un pedido por ID en la ruta
+    @PutMapping("/{id}")
+    public ResponseEntity<PedidoDto> actualizarPorId(
+            @PathVariable Integer id,
+            @RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.actualizar(id, dto));
+    }
+
+    // Calcular total del pedido por ID y monto en query param
+    @PatchMapping("/{id}/total")
+    public ResponseEntity<BigDecimal> calcularTotalPorId(
+            @PathVariable Integer id,
+            @RequestParam BigDecimal monto) {
+        return ResponseEntity.ok(pedidoService.calcularTotal(id, monto));
+    }
+
+    // Cambiar estado del pedido por ID y estado en query param
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<PedidoDto> cambiarEstadoPorId(
+            @PathVariable Integer id,
+            @RequestParam String estado) {
+        return ResponseEntity.ok(pedidoService.cambiarEstado(id, estado));
+    }
+
+    // Actualizar un pedido enviando el ID en el cuerpo
     @PutMapping("/actualizar")
-    public ResponseEntity<PedidoDto> actualizar(
-            @RequestBody PedidoDto dto) {
-
-        return ResponseEntity.ok(
-                pedidoService.actualizar(dto.getPedido(), dto)
-        );
+    public ResponseEntity<PedidoDto> actualizar(@RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.actualizar(dto.getPedido(), dto));
     }
 
-    // Calcular total del pedido
+    // Calcular total del pedido enviando ID y total en el cuerpo
     @PatchMapping("/total")
-    public ResponseEntity<BigDecimal> calcularTotal(
-            @RequestBody PedidoDto dto) {
-
-        return ResponseEntity.ok(
-                pedidoService.calcularTotal(dto.getPedido(), dto.getTotal())
-        );
+    public ResponseEntity<BigDecimal> calcularTotal(@RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.calcularTotal(dto.getPedido(), dto.getTotal()));
     }
 
-    // Cambiar estado del pedido
+    // Cambiar estado del pedido enviando ID y estado en el cuerpo
     @PatchMapping("/estado")
-    public ResponseEntity<PedidoDto> cambiarEstado(
-            @RequestBody PedidoDto dto) {
-
-        return ResponseEntity.ok(
-                pedidoService.cambiarEstado(dto.getPedido(), dto.getEstado())
-        );
+    public ResponseEntity<PedidoDto> cambiarEstado(@RequestBody PedidoDto dto) {
+        return ResponseEntity.ok(pedidoService.cambiarEstado(dto.getPedido(), dto.getEstado()));
     }
 
     // Eliminar un pedido
     @DeleteMapping("/eliminar")
-    public ResponseEntity<Void> eliminar(
-            @RequestBody PedidoDto dto) {
-
+    public ResponseEntity<Void> eliminar(@RequestBody PedidoDto dto) {
         pedidoService.eliminar(dto.getPedido());
-
         return ResponseEntity.noContent().build();
     }
 }

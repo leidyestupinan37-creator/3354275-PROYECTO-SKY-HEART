@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.servicesImpl;
 
 import com.sena.skyheart.dtos.ClienteDto;
@@ -10,6 +9,7 @@ import com.sena.skyheart.services.ClienteService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -21,15 +21,20 @@ public class ClienteServiceImpl implements ClienteService {
     private final ClienteMapper clienteMapper;
 
     @Override
+    @Transactional
     public ClienteDto guardar(ClienteDto dto) {
         Cliente cliente = clienteMapper.toEntidad(dto);
         cliente.setId(null);
+        cliente.setApe(dto.getApell());
+        cliente.setTipoCliente(dto.getTipoClienteId());
+        cliente.setBarrio(dto.getBarrio());
 
         Cliente guardado = clienteRepository.save(cliente);
         return clienteMapper.toDto(guardado);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ClienteDto> listarTodos() {
         return clienteRepository.findAll()
                 .stream()
@@ -38,6 +43,7 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ClienteDto buscarPorId(Long id) {
         Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -47,6 +53,7 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    @Transactional
     public ClienteDto actualizar(Long id, ClienteDto dto) {
         Cliente existente = clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -59,12 +66,15 @@ public class ClienteServiceImpl implements ClienteService {
         existente.setDir(dto.getDirec());
         existente.setFechaNac(dto.getFechaNaci());
         existente.setTel(dto.getTele());
+        existente.setTipoCliente(dto.getTipoClienteId());
+        existente.setBarrio(dto.getBarrio());
 
         Cliente actualizado = clienteRepository.save(existente);
         return clienteMapper.toDto(actualizado);
     }
 
     @Override
+    @Transactional
     public void eliminar(Long id) {
         Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
