@@ -1,13 +1,6 @@
 package com.sena.skyheart.servicesImpl;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.skyheart.dtos.LoginRequestDto;
 import com.sena.skyheart.dtos.UsuarioAuthCreateDto;
@@ -111,6 +104,7 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 .stream()
                 .map(usuarioAuthMapper::toResponseDto)
                 .toList();
+
     }
 
     // 3. Buscar usuario autenticado por ID

@@ -16,6 +16,7 @@ public interface AdministradorMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
+    @Mapping(target = "contras", ignore = true)
     AdministradorDto toDto(Administrador administrador);
 
     @Mapping(source = "numIden", target = "numIde")
@@ -27,4 +28,4 @@ public interface AdministradorMapper {
     @Mapping(source = "tele", target = "tel")
     @Mapping(target = "id", ignore = true)
     Administrador toEntidad(AdministradorDto administradorDto);
-}
+

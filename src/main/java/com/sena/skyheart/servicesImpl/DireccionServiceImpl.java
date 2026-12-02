@@ -61,7 +61,7 @@ public class DireccionServiceImpl implements DireccionService {
     @Override
     public List<DireccionDto> listarPorUsuario(Long idUsuario) {
 
-        return direccionRepository.findByUsuarioId(idUsuario)
+
                 .stream()
                 .map(direccionMapper::toDto)
                 .toList();
