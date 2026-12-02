@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "bodega")
-@PrimaryKeyJoinColumn(name = "bodega_id")
+@PrimaryKeyJoinColumn(name = "id")
 @Getter
 @Setter
 @NoArgsConstructor

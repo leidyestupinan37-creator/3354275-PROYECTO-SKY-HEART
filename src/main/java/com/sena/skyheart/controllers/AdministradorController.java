@@ -28,7 +28,7 @@ public class AdministradorController {
 
     // Guardar administrador
     @PostMapping
-    public ResponseEntity<AdministradorDto> Guardar(@Valid @RequestBody AdministradorDto administradorDto) {
+    public ResponseEntity<AdministradorDto> guardar(@Valid @RequestBody AdministradorDto administradorDto) {
         AdministradorDto administradorGuardado = administradorService.guardar(administradorDto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -37,7 +37,7 @@ public class AdministradorController {
 
     // Listar administradores
     @GetMapping
-    public ResponseEntity<List<AdministradorDto>> ListarTodos() {
+    public ResponseEntity<List<AdministradorDto>> listarTodos() {
         return ResponseEntity.ok(administradorService.listarTodos());
     }
 
@@ -52,14 +52,14 @@ public class AdministradorController {
     @PutMapping("/{id}")
     public ResponseEntity<AdministradorDto> actualizarPorId(
             @PathVariable Long id,
-            @RequestBody AdministradorDto administradorDto) {
+            @Valid @RequestBody AdministradorDto administradorDto) {
         AdministradorDto administradorActualizado = administradorService.actualizar(id, administradorDto);
         return ResponseEntity.ok(administradorActualizado);
     }
 
-    // Actualizar administrador
+    // Actualizar administrador enviando el ID dentro del DTO
     @PutMapping("/actualizar")
-    public ResponseEntity<AdministradorDto> update(@RequestBody AdministradorDto administradorDto) {
+    public ResponseEntity<AdministradorDto> update(@Valid @RequestBody AdministradorDto administradorDto) {
         AdministradorDto administradorActualizado = administradorService.actualizar(
                 administradorDto.getId(), administradorDto);
         return ResponseEntity.ok(administradorActualizado);

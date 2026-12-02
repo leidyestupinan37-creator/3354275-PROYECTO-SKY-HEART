@@ -18,7 +18,7 @@ public interface DomiciliarioMapper {
     DomiciliarioDtoResponse toDto(Domiciliario domiciliario);
 
     // De DomiciliarioDto a Domiciliario
-    @Mapping(source = "domiciliario", target = "id")
+    @Mapping(target = "id", ignore = true)
     @Mapping(source = "numIden", target = "numIde")
     @Mapping(source = "nomb", target = "nom")
     @Mapping(source = "apell", target = "ape")

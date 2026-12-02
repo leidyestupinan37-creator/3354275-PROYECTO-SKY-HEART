@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.services;
 
 import java.util.List;
@@ -21,4 +20,5 @@ public interface BodegaService {
 
     // Eliminar bodega
     void eliminar(Long id);
+
 }
