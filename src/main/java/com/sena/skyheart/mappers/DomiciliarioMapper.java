@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.DomiciliarioDto;
@@ -12,22 +11,21 @@ import org.mapstruct.Mapping;
 public interface DomiciliarioMapper {
 
     // De Domiciliario a DomiciliarioDtoResponse
-
-    @Mapping(source = "id_domi", target = "domiciliario")
-
     @Mapping(source = "id", target = "domiciliario")
-
     @Mapping(source = "nom", target = "nombre")
     @Mapping(source = "zonaEntrega", target = "zonaEntrega")
-    @Mapping(source = "telefono", target = "telefono")
+    @Mapping(source = "tel", target = "telefono")
     DomiciliarioDtoResponse toDto(Domiciliario domiciliario);
 
     // De DomiciliarioDto a Domiciliario
-
-    @Mapping(source = "domiciliario", target = "id_domi")
-
-    @Mapping(source = "domiciliario", target = "id")
-
+    @Mapping(target = "id", ignore = true)
+    @Mapping(source = "numIden", target = "numIde")
+    @Mapping(source = "nomb", target = "nom")
+    @Mapping(source = "apell", target = "ape")
+    @Mapping(source = "corre", target = "corr")
+    @Mapping(source = "direc", target = "dir")
+    @Mapping(source = "fechaNaci", target = "fechaNac")
+    @Mapping(source = "tele", target = "tel")
     @Mapping(source = "zonaEntrega", target = "zonaEntrega")
     Domiciliario toEntidad(DomiciliarioDto domiciliarioDto);
 }

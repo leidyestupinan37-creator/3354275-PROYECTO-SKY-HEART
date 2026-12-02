@@ -1,95 +1,97 @@
-
-
 package com.sena.skyheart.servicesImpl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.skyheart.dtos.AdministradorDto;
 import com.sena.skyheart.mappers.AdministradorMapper;
+import com.sena.skyheart.models.auth.UsuarioAuth;
 import com.sena.skyheart.models.usuario.Administrador;
 import com.sena.skyheart.repository.AdministradorRepository;
+import com.sena.skyheart.repository.UsuarioAuthRepository;
 import com.sena.skyheart.services.AdministradorService;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class AdministradorServiceImpl implements AdministradorService {
 
     private final AdministradorRepository administradorRepository;
+    private final UsuarioAuthRepository usuarioAuthRepository;
     private final AdministradorMapper administradorMapper;
 
-    // 1. Guardar administrador
     @Override
-    public AdministradorDto guardar(AdministradorDto administradorDto) {
-        Administrador administrador = administradorMapper.toEntidad(administradorDto);
-        administrador.setId(null);
+    @Transactional
+    public AdministradorDto guardar(AdministradorDto dto) {
+        Administrador entidad = administradorMapper.toEntidad(dto);
+        Administrador guardado = administradorRepository.save(entidad);
 
-        Administrador guardado = administradorRepository.save(administrador);
+        UsuarioAuth auth = UsuarioAuth.builder()
+                .usuario(guardado)
+                .user(dto.getCorre())
+                .habilitado(true)
+                .intentosFallidos(0)
+                .build();
+
+        usuarioAuthRepository.save(auth);
         return administradorMapper.toDto(guardado);
     }
 
-    // 2. Listar administradores
     @Override
+    @Transactional
+    public List<AdministradorDto> guardarTodos(List<AdministradorDto> dtos) {
+        return dtos.stream()
+                .map(this::guardar)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<AdministradorDto> listarTodos() {
-        return administradorRepository.findAll()
-                .stream()
+        return administradorRepository.findAll().stream()
                 .map(administradorMapper::toDto)
                 .toList();
     }
 
-    // 3. Buscar por ID
     @Override
+    @Transactional(readOnly = true)
     public AdministradorDto buscarPorId(long id) {
-        Administrador administrador = administradorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No se encontró el administrador con ID: " + id));
-
-        return administradorMapper.toDto(administrador);
+        Administrador entidad = administradorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con id: " + id));
+        return administradorMapper.toDto(entidad);
     }
 
-    // 4. Actualizar administrador
     @Override
+    @Transactional
     public AdministradorDto actualizar(Long id, AdministradorDto dto) {
         Administrador existente = administradorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No se encontró el administrador con ID: " + id));
+                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con id: " + id));
 
-        existente.setNumIde(dto.getNumIden());
-        existente.setNom(dto.getNomb());
-        existente.setApe(dto.getApell());
-        existente.setCorr(dto.getCorre());
-        existente.setDir(dto.getDirec());
-        existente.setFechaNac(dto.getFechaNaci());
-        existente.setTel(dto.getTele());
+        Administrador actualizada = administradorMapper.toEntidad(dto);
+        actualizada.setId(existente.getId());
+        Administrador guardada = administradorRepository.save(actualizada);
 
-        Administrador actualizado = administradorRepository.save(existente);
-        return administradorMapper.toDto(actualizado);
+        usuarioAuthRepository.findById(existente.getId()).ifPresent(auth -> {
+            if (dto.getCorre() != null && !dto.getCorre().isBlank()) {
+                auth.setUser(dto.getCorre());
+            }
+
+            usuarioAuthRepository.save(auth);
+        });
+
+        return administradorMapper.toDto(guardada);
     }
 
-    // 5. Eliminar administrador
     @Override
+    @Transactional
     public void eliminar(Long id) {
-        Administrador administrador = administradorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No se encontró el administrador con ID: " + id));
+        Administrador existente = administradorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con id: " + id));
 
-        administradorRepository.delete(administrador);
-    }
-
-    // 6. Guardar varios administradores
-    @Override
-    public List<AdministradorDto> guardarTodos(List<AdministradorDto> dtos) {
-        List<Administrador> administradores = dtos.stream()
-                .map(administradorMapper::toEntidad)
-                .peek(administrador -> administrador.setId(null))
-                .toList();
-
-        return administradorRepository.saveAll(administradores)
-                .stream()
-                .map(administradorMapper::toDto)
-                .toList();
+        usuarioAuthRepository.findById(existente.getId()).ifPresent(usuarioAuthRepository::delete);
+        administradorRepository.delete(existente);
     }
 }

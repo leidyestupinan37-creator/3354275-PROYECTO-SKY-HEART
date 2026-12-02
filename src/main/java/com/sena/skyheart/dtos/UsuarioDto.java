@@ -44,11 +44,6 @@ public class UsuarioDto {
         message = "La direccion debe tener entre 3 y 20 caracteres")
     private String direc;
 
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 3, max = 60,
-        message = "La contraseña debe tener entre 3 y 60 caracteres")
-    private String contras;
-
     @NotBlank(message = "La fecha de nacimiento es obligatoria")
     @Size(min = 10, max = 10,
         message = "La fecha de nacimiento debe tener 10 caracteres")

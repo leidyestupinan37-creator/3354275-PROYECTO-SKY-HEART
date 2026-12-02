@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.mappers;
 
 import com.sena.skyheart.dtos.BodegaDto;
@@ -11,15 +10,6 @@ import org.mapstruct.Mapping;
 public interface BodegaMapper {
 
     // De Bodega a BodegaDto
-
-    @Mapping(source = "bodega", target = "bodega")
-    BodegaDto toDto(Bodega bodega);
-
-    // De BodegaDto a Bodega
-    @Mapping(target = "bodega", ignore = true)
-    Bodega toEntidad(BodegaDto bodegaDto);
-}
-
     @Mapping(source = "numIde", target = "numIden")
     @Mapping(source = "nom", target = "nomb")
     @Mapping(source = "ape", target = "apell")
@@ -27,7 +17,6 @@ public interface BodegaMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
-    @Mapping(target = "contras", ignore = true)
     BodegaDto toDto(Bodega bodega);
 
     // De BodegaDto a Bodega
@@ -41,4 +30,3 @@ public interface BodegaMapper {
     @Mapping(target = "id", ignore = true)
     Bodega toEntidad(BodegaDto bodegaDto);
 }
-
