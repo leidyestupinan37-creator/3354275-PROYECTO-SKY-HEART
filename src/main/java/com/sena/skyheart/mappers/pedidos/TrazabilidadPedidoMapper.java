@@ -9,7 +9,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface TrazabilidadPedidoMapper {
 
+
+
    @Mapping(source = "idTraz", target = "idTrazabilidad")
+
     @Mapping(source = "fecCam", target = "fechaCambio")
     @Mapping(source = "obser", target = "observacion")
     @Mapping(source = "ubiAc", target = "ubicacionActual")

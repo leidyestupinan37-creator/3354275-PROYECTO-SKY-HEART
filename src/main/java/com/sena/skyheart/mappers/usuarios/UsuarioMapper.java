@@ -17,7 +17,6 @@ public interface UsuarioMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
-    @Mapping(target = "contras", ignore = true)
     UsuarioDto toDto(Usuario usuario);
 
     // De UsuarioDto a Usuario
