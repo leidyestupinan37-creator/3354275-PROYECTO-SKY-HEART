@@ -18,7 +18,6 @@ public interface BodegaMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
-    @Mapping(target = "contras", ignore = true)
     BodegaDto toDto(Bodega bodega);
 
     // De BodegaDto a Bodega
