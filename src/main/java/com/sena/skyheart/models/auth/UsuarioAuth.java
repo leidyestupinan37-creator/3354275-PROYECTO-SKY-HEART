@@ -1,8 +1,6 @@
 
 package com.sena.skyheart.models.auth;
 
-import com.sena.skyheart.models.usuario.Usuario;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,6 +15,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+
+import com.sena.skyheart.models.usuarios.Usuario;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
