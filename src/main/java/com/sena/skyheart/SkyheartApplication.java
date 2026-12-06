@@ -17,9 +17,7 @@ public class SkyheartApplication {
         System.out.println(" Swagger UI:");
         System.out.println(" http://localhost:8080/swagger-ui/index.html");
         System.out.println("----------------------------------------");
-        System.out.println(" Documentación JSON:");
-        System.out.println(" http://localhost:8080/v3/api-docs");
-        System.out.println("========================================\n");
+     
     }
 
 }
