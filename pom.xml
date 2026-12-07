@@ -93,7 +93,10 @@
 		</dependency>
 		<!--dependencias
 		para la seguridad de la aplicación-->
-	
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
 
 		<!-- Dependencias para la generación y validación de tokens JWT (JJWT) -->
 		<!-- 1. Interfaz pública (API) para construir y leer tokens -->
