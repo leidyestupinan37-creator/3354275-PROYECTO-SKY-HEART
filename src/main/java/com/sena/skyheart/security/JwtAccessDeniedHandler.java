@@ -63,4 +63,4 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
         // Escribimos el objeto 'error' convertido a JSON directamente dentro del cuerpo de la respuesta
         objectMapper.writeValue(response.getOutputStream(), error);
     }
-
+}
