@@ -1,14 +1,15 @@
 package com.sena.skyheart.mappers.auth;
 
-import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
-import com.sena.skyheart.models.auth.UsuarioAuth;
-import com.sena.skyheart.models.auth.UsuarioAuthRol;
-
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+
+import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
+import com.sena.skyheart.models.auth.UsuarioAuth;
+import com.sena.skyheart.models.auth.UsuarioAuthRol;
 
 @Mapper(componentModel = "spring")
 public interface UsuarioAuthMapper {
@@ -23,7 +24,10 @@ public interface UsuarioAuthMapper {
             return Collections.emptySet();
         }
         return roles.stream()
-                .filter(UsuarioAuthRol::isActivo)
+                .filter(uar -> uar != null
+                        && uar.isActivo()
+                        && uar.getRol() != null
+                        && uar.getRol().getNombre() != null)
                 .map(uar -> uar.getRol().getNombre())
                 .collect(Collectors.toSet());
     }
