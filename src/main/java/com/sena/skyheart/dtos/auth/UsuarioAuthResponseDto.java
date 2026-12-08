@@ -19,6 +19,8 @@ public class UsuarioAuthResponseDto {
     private Long usuarioId;
     private String correoUsuario;
     private String user;
+    private String token;
+    private String tipoToken;
     private boolean habilitado;
     private Integer intentosFallidos;
     private LocalDateTime bloqueadoHasta;
