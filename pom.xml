@@ -72,14 +72,13 @@
 		</dependency>
 
 		<!-- Dependencia principal de MapStruct -->
-    <dependency>
-        <groupId>org.mapstruct</groupId>
-        <artifactId>mapstruct</artifactId>
-        <version>1.6.3</version>
-    </dependency>
+		<dependency>
+			<groupId>org.mapstruct</groupId>
+			<artifactId>mapstruct</artifactId>
+			<version>1.6.3</version>
+		</dependency>
 
-	<!--dependencia
-		para la seguridad de la aplicación-->
+		<!-- Dependencia para la seguridad de la aplicación -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
@@ -91,12 +90,6 @@
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>3.2.1</version>
 		</dependency>
-		<!--dependencias
-		para la seguridad de la aplicación-->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-security</artifactId>
-		</dependency>
 
 		<!-- Dependencias para la generación y validación de tokens JWT (JJWT) -->
 		<!-- 1. Interfaz pública (API) para construir y leer tokens -->
@@ -106,8 +99,7 @@
 			<version>0.12.6</version>
 		</dependency>
 
-		<!-- 2. Implementación interna de firma criptográfica y algoritmos (solo en tiempo de
-		ejecución) -->
+		<!-- 2. Implementación interna de firma criptográfica y algoritmos (solo en tiempo de ejecución) -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-impl</artifactId>
@@ -122,46 +114,40 @@
 			<version>0.12.6</version>
 			<scope>runtime</scope>
 		</dependency>
-
-
 	</dependencies>
-
-
 
 	<build>
 		<plugins>
 			<plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.13.0</version>
 
-                <configuration>
-                    <annotationProcessorPaths>
+				<configuration>
+					<annotationProcessorPaths>
+						<!-- Procesador de MapStruct. -->
+						<path>
+							<groupId>org.mapstruct</groupId>
+							<artifactId>mapstruct-processor</artifactId>
+							<version>1.6.3</version>
+						</path>
 
-                        <!-- Procesador de MapStruct. -->
-                        <path>
-                            <groupId>org.mapstruct</groupId>
-                            <artifactId>mapstruct-processor</artifactId>
-                            <version>1.6.3</version>
-                        </path>
+						<!-- Integración entre Lombok y MapStruct. -->
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok-mapstruct-binding</artifactId>
+							<version>0.2.0</version>
+						</path>
 
-                        <!-- Integración entre Lombok y MapStruct. -->
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>0.2.0</version>
-                        </path>
-
-                        <!-- Procesador de Lombok. -->
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>1.18.48</version>
-                        </path>
-
-                    </annotationProcessorPaths>
-                </configuration>
-            </plugin>
+						<!-- Procesador de Lombok. -->
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>1.18.48</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 </project>
