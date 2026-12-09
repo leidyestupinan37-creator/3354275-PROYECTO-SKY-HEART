@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.security;
 
 import java.util.List;
@@ -115,7 +114,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login",
-                                "/api/usuarios-auth/registro")
+                                "/api/usuarios-auth/registro",
+                                "/api/usuarios-auth/registro-cliente")
                         .permitAll()
 
                         // ----------------------------------
