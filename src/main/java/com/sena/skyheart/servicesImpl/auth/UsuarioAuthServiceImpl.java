@@ -42,6 +42,7 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
     // 1. Registrar usuario de autenticación
     @Override
+    @Transactional
     public UsuarioAuthResponseDto guardar(UsuarioAuthCreateDto dto) {
 
         Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
@@ -207,27 +208,66 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
     // 2. Listar todos los usuarios de autenticación
     @Override
+    @Transactional(readOnly = true)
     public List<UsuarioAuthResponseDto> listarTodos() {
-        throw new UnsupportedOperationException(
-                "Pendiente implementar el listado");
+        return usuarioAuthRepository.findAll()
+                .stream()
+                .map(usuarioAuthMapper::toResponseDto)
+                .toList();
     }
 
     // 3. Consultar usuario de autenticación por ID
     @Override
+    @Transactional(readOnly = true)
     public UsuarioAuthResponseDto buscarPorId(Long id) {
-        throw new UnsupportedOperationException(
-                "Pendiente implementar la consulta");
+        UsuarioAuth auth = usuarioAuthRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el usuario de autenticación con ID: " + id));
+        return usuarioAuthMapper.toResponseDto(auth);
     }
 
     // 4. Iniciar sesión
     @Override
+    @Transactional
     public UsuarioAuthResponseDto login(LoginRequestDto request) {
-        throw new UnsupportedOperationException(
-                "Pendiente implementar el inicio de sesión");
+        if (request == null || request.getUser() == null || request.getUser().isBlank()
+                || request.getPass() == null || request.getPass().isBlank()) {
+            throw new IllegalArgumentException("Debe ingresar usuario y contraseña");
+        }
+
+        String usuarioBuscado = request.getUser().trim();
+
+        UsuarioAuth auth = usuarioAuthRepository.findByUser(usuarioBuscado)
+                .orElseThrow(() -> new IllegalArgumentException("Credenciales inválidas"));
+
+        if (!auth.isHabilitado()) {
+            if (auth.getBloqueadoHasta() != null && LocalDateTime.now().isBefore(auth.getBloqueadoHasta())) {
+                throw new IllegalStateException("Tu cuenta está bloqueada hasta " + auth.getBloqueadoHasta());
+            }
+            throw new IllegalStateException("Tu cuenta se encuentra deshabilitada");
+        }
+
+        if (!passwordEncoder.matches(request.getPass(), auth.getPass())) {
+            int fallos = (auth.getIntentosFallidos() == null ? 0 : auth.getIntentosFallidos()) + 1;
+            auth.setIntentosFallidos(fallos);
+            if (fallos >= 5) {
+                auth.setHabilitado(false);
+                auth.setBloqueadoHasta(LocalDateTime.now().plusMinutes(15));
+            }
+            usuarioAuthRepository.save(auth);
+            throw new IllegalArgumentException("Credenciales inválidas");
+        }
+
+        auth.setIntentosFallidos(0);
+        auth.setBloqueadoHasta(null);
+        usuarioAuthRepository.save(auth);
+
+        return usuarioAuthMapper.toResponseDto(auth);
     }
 
     // 5. Eliminar usuario de autenticación
     @Override
+    @Transactional
     public void eliminar(Long id) {
 
         UsuarioAuth usuarioAuth = usuarioAuthRepository.findById(id)
