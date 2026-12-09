@@ -1,7 +1,7 @@
-
 package com.sena.skyheart.servicesImpl.auth;
 
 import com.sena.skyheart.dtos.auth.LoginRequestDto;
+import com.sena.skyheart.dtos.auth.RegistroClienteDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
 import com.sena.skyheart.mappers.auth.UsuarioAuthMapper;
@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -99,6 +100,89 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
         UsuarioAuth guardado = usuarioAuthRepository.save(usuarioAuth);
 
+        return usuarioAuthMapper.toResponseDto(guardado);
+    }
+
+    // Registrar cliente nuevo junto con su perfil de Usuario y rol ROLE_CLIENTE
+    @Override
+    @Transactional
+    public UsuarioAuthResponseDto registrarCliente(RegistroClienteDto dto) {
+        if (dto.getCorreo() == null || dto.getCorreo().isBlank()) {
+            throw new IllegalArgumentException("El correo es obligatorio");
+        }
+        if (dto.getPassword() == null || dto.getPassword().isBlank()) {
+            throw new IllegalArgumentException("La contraseña es obligatoria");
+        }
+
+        String correoLimpio = dto.getCorreo().trim();
+        if (usuarioAuthRepository.existsByUser(correoLimpio)) {
+            throw new IllegalArgumentException("El usuario o correo ya está registrado");
+        }
+
+        String completo = dto.getNombreCompleto() != null ? dto.getNombreCompleto().trim() : "Cliente";
+        String[] partes = completo.split("\\s+", 2);
+        String nombre = partes[0];
+        String apellido = partes.length > 1 ? partes[1] : "Usuario";
+
+        String numIdeLimpio = dto.getNumeroDocumento() != null ? dto.getNumeroDocumento().trim() : "0";
+        if (numIdeLimpio.length() > 10) {
+            numIdeLimpio = numIdeLimpio.substring(0, 10);
+        }
+
+        String fechaNacLimpia = dto.getFechaNacimiento() != null ? dto.getFechaNacimiento().trim() : "";
+        if (fechaNacLimpia.length() > 10) {
+            fechaNacLimpia = fechaNacLimpia.substring(0, 10);
+        }
+
+        String telLimpio = dto.getCelular() != null ? dto.getCelular().replaceAll("\\s+", "").trim() : "0000000000";
+        if (telLimpio.length() > 10) {
+            telLimpio = telLimpio.substring(0, 10);
+        }
+
+        String dirLimpia = (dto.getDireccion() != null && !dto.getDireccion().isBlank())
+                ? dto.getDireccion().trim()
+                : "Por definir";
+        if (dirLimpia.length() > 20) {
+            dirLimpia = dirLimpia.substring(0, 20);
+        }
+
+        String corrLimpio = correoLimpio.length() > 60 ? correoLimpio.substring(0, 60) : correoLimpio;
+        String nomLimpio = nombre.length() > 60 ? nombre.substring(0, 60) : nombre;
+        String apeLimpio = apellido.length() > 60 ? apellido.substring(0, 60) : apellido;
+
+        Usuario usuario = Usuario.builder()
+                .numIde(numIdeLimpio)
+                .nom(nomLimpio)
+                .ape(apeLimpio)
+                .corr(corrLimpio)
+                .dir(dirLimpia)
+                .fechaNac(fechaNacLimpia)
+                .tel(telLimpio)
+                .build();
+
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        Rol rolCliente = rolRepository.findByNombre("ROLE_CLIENTE")
+                .orElseThrow(() -> new EntityNotFoundException("No se encontró el rol: ROLE_CLIENTE"));
+
+        UsuarioAuth usuarioAuth = UsuarioAuth.builder()
+                .usuario(usuarioGuardado)
+                .user(correoLimpio)
+                .pass(passwordEncoder.encode(dto.getPassword()))
+                .habilitado(true)
+                .intentosFallidos(0)
+                .build();
+
+        UsuarioAuthRol relacion = new UsuarioAuthRol();
+        relacion.setId(new UsuarioAuthRolId(usuarioGuardado.getId(), rolCliente.getId()));
+        relacion.setUsuarioAuth(usuarioAuth);
+        relacion.setRol(rolCliente);
+        relacion.setActivo(true);
+        relacion.setFechaAsignacion(LocalDateTime.now());
+
+        usuarioAuth.setRoles(Set.of(relacion));
+
+        UsuarioAuth guardado = usuarioAuthRepository.save(usuarioAuth);
         return usuarioAuthMapper.toResponseDto(guardado);
     }
 

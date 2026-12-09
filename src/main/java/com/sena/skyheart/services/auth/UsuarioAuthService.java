@@ -3,6 +3,7 @@ package com.sena.skyheart.services.auth;
 import java.util.List;
 
 import com.sena.skyheart.dtos.auth.LoginRequestDto;
+import com.sena.skyheart.dtos.auth.RegistroClienteDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
 
@@ -10,6 +11,9 @@ public interface UsuarioAuthService {
 
     // Registrar un nuevo usuario de autenticación
     UsuarioAuthResponseDto guardar(UsuarioAuthCreateDto usuarioAuthCreateDTO);
+
+    // Registrar cliente nuevo junto con sus credenciales de acceso
+    UsuarioAuthResponseDto registrarCliente(RegistroClienteDto dto);
 
     // Listar todos los usuarios de autenticación
     List<UsuarioAuthResponseDto> listarTodos();
