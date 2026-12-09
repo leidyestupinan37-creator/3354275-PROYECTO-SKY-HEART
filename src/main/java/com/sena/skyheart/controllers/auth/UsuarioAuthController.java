@@ -1,4 +1,3 @@
-
 package com.sena.skyheart.controllers.auth;
 
 import org.springframework.http.HttpStatus;
@@ -9,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sena.skyheart.dtos.auth.LoginRequestDto;
+import com.sena.skyheart.dtos.auth.RegistroClienteDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
 import com.sena.skyheart.services.auth.UsuarioAuthService;
@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -81,6 +82,59 @@ public class UsuarioAuthController {
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 1B. REGISTRAR CLIENTE NUEVO
+    // ==================================================
+
+    @Operation(
+        summary = "Registrar cliente nuevo",
+        description = """
+                Permite registrar un nuevo cliente en el sistema Sky Heart,
+                creando tanto su perfil de usuario como sus credenciales
+                de acceso con el rol ROLE_CLIENTE.
+                """
+    )
+    @ApiResponses(value = {
+
+        @ApiResponse(
+            responseCode = "201",
+            description = "Cliente registrado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = UsuarioAuthResponseDto.class)
+            )
+        ),
+
+        @ApiResponse(
+            responseCode = "400",
+            description = "Datos inválidos o correo ya registrado"
+        ),
+
+        @ApiResponse(
+            responseCode = "404",
+            description = "Rol ROLE_CLIENTE no encontrado"
+        ),
+
+        @ApiResponse(
+            responseCode = "500",
+            description = "Error interno del servidor"
+        )
+    })
+    @PostMapping("/registro-cliente")
+    public ResponseEntity<?> registrarCliente(@RequestBody RegistroClienteDto dto) {
+
+        try {
+            UsuarioAuthResponseDto respuesta = usuarioAuthService.registrarCliente(dto);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 

@@ -1,0 +1,16 @@
+package com.sena.skyheart.dtos.auth;
+
+import lombok.Data;
+
+@Data
+public class RegistroClienteDto {
+    private String nombreCompleto;
+    private String fechaNacimiento;
+    private String genero;
+    private String tipoDocumento;
+    private String numeroDocumento;
+    private String correo;
+    private String celular;
+    private String direccion;
+    private String password;
+}
