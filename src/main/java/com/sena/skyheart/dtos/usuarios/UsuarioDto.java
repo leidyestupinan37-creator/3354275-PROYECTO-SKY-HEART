@@ -46,8 +46,14 @@ public class UsuarioDto {
 
     @NotBlank(message = "La direccion es obligatoria")
     @Size(min = 3, max = 20,
-        message = "La direccion debe tener entre 3 y 20 caracteres")
+        message = "El apellido o direccion debe tener entre 3 y 20 caracteres")
     private String direc;
+
+    @Size(max = 60, message = "El barrio debe tener maximo 60 caracteres")
+    private String barrio;
+
+    @Size(max = 60, message = "La localidad debe tener maximo 60 caracteres")
+    private String localidad;
 
     @NotBlank(message = "La fecha de nacimiento es obligatoria")
     @Size(min = 10, max = 10,

@@ -12,5 +12,7 @@ public class RegistroClienteDto {
     private String correo;
     private String celular;
     private String direccion;
+    private String barrio;
+    private String localidad;
     private String password;
 }

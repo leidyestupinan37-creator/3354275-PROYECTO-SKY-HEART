@@ -46,6 +46,12 @@ public class Usuario {
     @Column(name = "direccion", nullable = false, length = 20)
     private String dir;
 
+    @Column(name = "barrio", length = 60)
+    private String barrio;
+
+    @Column(name = "localidad", length = 60)
+    private String localidad;
+
     @Column(name = "fecha de nacimiento", nullable = false, length = 10)
     private String fechaNac;
 
