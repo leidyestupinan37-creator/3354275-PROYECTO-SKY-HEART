@@ -40,6 +40,9 @@ public class Usuario {
     @Column(name = "correo", nullable = false, length = 60)
     private String corr;
 
+    @Column(name = "contraseña", nullable = false, length = 255)
+    private String contraseña;
+
     @Column(name = "direccion", nullable = false, length = 20)
     private String dir;
 

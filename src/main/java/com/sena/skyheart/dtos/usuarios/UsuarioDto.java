@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,6 +17,7 @@ import lombok.experimental.SuperBuilder;
 public class UsuarioDto {
 
     private Long id;
+
     @NotBlank(message = "El numero de identificacion es obligatorio")
     @Size(min = 10, max = 10,
         message = "El numero de identificacion debe tener 10 caracteres")
@@ -38,6 +38,11 @@ public class UsuarioDto {
     @Size(min = 3, max = 60,
         message = "El correo debe tener entre 3 y 60 caracteres")
     private String corre;
+
+    @NotBlank(message = "La contraseña es obligatoria")
+    @Size(min = 6, max = 255,
+        message = "La contraseña debe tener entre 6 y 255 caracteres")
+    private String contraseña;
 
     @NotBlank(message = "La direccion es obligatoria")
     @Size(min = 3, max = 20,
