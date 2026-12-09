@@ -1,8 +1,9 @@
 package com.sena.skyheart.models.pedidos;
 
 import com.sena.skyheart.models.catalogo.Producto;
-
 import jakarta.persistence.*;
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,14 +15,17 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "detalle_pedido")
-public class DetallePedido {
+public class DetallePedido implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "detallePedido")
     private Integer id_Detalle_Pedido;
 
-     @ManyToOne
+    @ManyToOne
     @JoinColumn(name = "id_pedido")
     private Pedido pedido;
 
@@ -34,6 +38,4 @@ public class DetallePedido {
 
     @Column(name = "precioVenta")
     private Float precioVenta;
-
-    
 }
