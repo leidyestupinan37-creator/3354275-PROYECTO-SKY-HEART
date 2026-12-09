@@ -146,9 +146,25 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
             dirLimpia = dirLimpia.substring(0, 20);
         }
 
+        String barrioLimpio = (dto.getBarrio() != null && !dto.getBarrio().isBlank())
+                ? dto.getBarrio().trim()
+                : null;
+        if (barrioLimpio != null && barrioLimpio.length() > 60) {
+            barrioLimpio = barrioLimpio.substring(0, 60);
+        }
+
+        String localidadLimpia = (dto.getLocalidad() != null && !dto.getLocalidad().isBlank())
+                ? dto.getLocalidad().trim()
+                : null;
+        if (localidadLimpia != null && localidadLimpia.length() > 60) {
+            localidadLimpia = localidadLimpia.substring(0, 60);
+        }
+
         String corrLimpio = correoLimpio.length() > 60 ? correoLimpio.substring(0, 60) : correoLimpio;
         String nomLimpio = nombre.length() > 60 ? nombre.substring(0, 60) : nombre;
         String apeLimpio = apellido.length() > 60 ? apellido.substring(0, 60) : apellido;
+
+        String passwordHash = passwordEncoder.encode(dto.getPassword());
 
         Usuario usuario = Usuario.builder()
                 .numIde(numIdeLimpio)
@@ -156,8 +172,11 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 .ape(apeLimpio)
                 .corr(corrLimpio)
                 .dir(dirLimpia)
+                .barrio(barrioLimpio)
+                .localidad(localidadLimpia)
                 .fechaNac(fechaNacLimpia)
                 .tel(telLimpio)
+                .contraseña(passwordHash)
                 .build();
 
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
@@ -168,7 +187,7 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
         UsuarioAuth usuarioAuth = UsuarioAuth.builder()
                 .usuario(usuarioGuardado)
                 .user(correoLimpio)
-                .pass(passwordEncoder.encode(dto.getPassword()))
+                .pass(passwordHash)
                 .habilitado(true)
                 .intentosFallidos(0)
                 .build();

@@ -17,10 +17,8 @@ public class PedidoDevolucion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "pedidoDevolucion")
-    private Integer id_pedido_Devolucion;
+    private Integer idPedidoDevolucion;
 
     @Column(name = "motivoDevolucion")
     private String motivoDevolucion;
-
-    
 }

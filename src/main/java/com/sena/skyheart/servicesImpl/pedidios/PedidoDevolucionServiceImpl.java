@@ -27,7 +27,7 @@ public class PedidoDevolucionServiceImpl implements PedidoDevolucionService {
 
         PedidoDevolucion pedidoDevolucion = pedidoDevolucionMapper.toEntity(pedidoDevolucionDto);
 
-        pedidoDevolucion.setId_pedido_Devolucion(null);
+        pedidoDevolucion.setIdPedidoDevolucion(null);
 
         return pedidoDevolucionMapper.toDto(
                 pedidoDevolucionRepository.save(pedidoDevolucion));

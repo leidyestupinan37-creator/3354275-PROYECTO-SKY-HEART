@@ -17,6 +17,7 @@ public interface UsuarioMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "fechaNac", target = "fechaNaci")
     @Mapping(source = "tel", target = "tele")
+    @Mapping(target = "contraseña", ignore = true)
     UsuarioDto toDto(Usuario usuario);
 
     // De UsuarioDto a Usuario
@@ -24,6 +25,7 @@ public interface UsuarioMapper {
     @Mapping(source = "nomb", target = "nom")
     @Mapping(source = "apell", target = "ape")
     @Mapping(source = "corre", target = "corr")
+    @Mapping(source = "contraseña", target = "contraseña")
     @Mapping(source = "direc", target = "dir")
     @Mapping(source = "fechaNaci", target = "fechaNac")
     @Mapping(source = "tele", target = "tel")
