@@ -99,7 +99,11 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
         for (String nombreRol : dto.getRoles()) {
 
-            String nombre = nombreRol.trim().toUpperCase(Locale.ROOT);
+            String nombreNormalizado = nombreRol.trim().toUpperCase(Locale.ROOT);
+
+            final String nombre = nombreNormalizado.startsWith("ROLE_")
+                    ? nombreNormalizado
+                    : "ROLE_" + nombreNormalizado;
 
             Rol rol = rolRepository.findByNombre(nombre)
                     .orElseThrow(() -> new EntityNotFoundException(
@@ -127,7 +131,7 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
         return usuarioAuthMapper.toResponseDto(guardado);
     }
 
-    // 2. Registrar cliente nuevo junto con su dirección y rol CLIENTE
+    // 2. Registrar cliente nuevo junto con su dirección y rol ROLE_CLIENTE
     @Override
     @Transactional
     public UsuarioAuthResponseDto registrarCliente(RegistroClienteDto dto) {
@@ -239,9 +243,9 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró la ciudad seleccionada"));
 
-        Rol rolCliente = rolRepository.findByNombre("CLIENTE")
+        Rol rolCliente = rolRepository.findByNombre("ROLE_CLIENTE")
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "No se encontró el rol: CLIENTE"));
+                        "No se encontró el rol: ROLE_CLIENTE"));
 
         Cliente cliente = Cliente.builder()
                 .numIde(numIdeLimpio)
