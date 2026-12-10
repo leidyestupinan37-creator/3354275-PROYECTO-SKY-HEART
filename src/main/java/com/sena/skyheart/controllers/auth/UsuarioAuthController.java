@@ -1,4 +1,7 @@
+
 package com.sena.skyheart.controllers.auth;
+
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,9 +14,11 @@ import com.sena.skyheart.dtos.auth.LoginRequestDto;
 import com.sena.skyheart.dtos.auth.RegistroClienteDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
+import com.sena.skyheart.dtos.auth.RecuperarPasswordDto;
+import com.sena.skyheart.dtos.auth.VerificarCodigoDto;
+import com.sena.skyheart.dtos.auth.RestablecerPasswordDto;
 import com.sena.skyheart.services.auth.UsuarioAuthService;
 
-// Documentación Swagger - OpenAPI
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,8 +33,10 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/usuarios-auth")
 @RequiredArgsConstructor
 
-// Documentación general del controlador
-@Tag(name = "Autenticación", description = "Operaciones para el registro de credenciales e inicio de sesión de los usuarios de Sky Heart")
+@Tag(
+    name = "Autenticación",
+    description = "Operaciones para el registro, inicio de sesión y recuperación de contraseña de Sky Heart"
+)
 public class UsuarioAuthController {
 
     private final UsuarioAuthService usuarioAuthService;
@@ -43,12 +50,6 @@ public class UsuarioAuthController {
         description = """
                 Permite registrar las credenciales de acceso
                 de un usuario en el sistema Sky Heart.
-
-                Recibe los datos necesarios para crear
-                las credenciales del usuario.
-
-                Si el registro es exitoso, retorna la
-                información de las credenciales creadas.
                 """
     )
     @ApiResponses(value = {
@@ -86,15 +87,14 @@ public class UsuarioAuthController {
     }
 
     // ==================================================
-    // 1B. REGISTRAR CLIENTE NUEVO
+    // 2. REGISTRAR CLIENTE NUEVO
     // ==================================================
 
     @Operation(
         summary = "Registrar cliente nuevo",
         description = """
                 Permite registrar un nuevo cliente en el sistema Sky Heart,
-                creando tanto su perfil de usuario como sus credenciales
-                de acceso con el rol ROLE_CLIENTE.
+                creando su perfil y sus credenciales de acceso con el rol CLIENTE.
                 """
     )
     @ApiResponses(value = {
@@ -115,7 +115,7 @@ public class UsuarioAuthController {
 
         @ApiResponse(
             responseCode = "404",
-            description = "Rol ROLE_CLIENTE no encontrado"
+            description = "Rol o recurso relacionado no encontrado"
         ),
 
         @ApiResponse(
@@ -127,35 +127,28 @@ public class UsuarioAuthController {
     public ResponseEntity<?> registrarCliente(@RequestBody RegistroClienteDto dto) {
 
         try {
-            UsuarioAuthResponseDto respuesta = usuarioAuthService.registrarCliente(dto);
+            UsuarioAuthResponseDto respuesta =
+                    usuarioAuthService.registrarCliente(dto);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
     // ==================================================
-    // 2. INICIAR SESIÓN
+    // 3. INICIAR SESIÓN
     // ==================================================
 
     @Operation(
         summary = "Iniciar sesión",
         description = """
-                Permite a un usuario iniciar sesión en el
-                sistema Sky Heart mediante sus credenciales.
-
-                Verifica los datos de acceso y retorna
-                la información del usuario autenticado.
-
-                Si las credenciales son incorrectas,
-                retorna un error de autenticación.
-
-                Si el usuario se encuentra bloqueado,
-                retorna un error de acceso prohibido.
+                Permite a un usuario iniciar sesión en Sky Heart
+                mediante sus credenciales.
                 """
     )
     @ApiResponses(value = {
@@ -199,6 +192,134 @@ public class UsuarioAuthController {
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 4. SOLICITAR CÓDIGO DE RECUPERACIÓN
+    // ==================================================
+
+    @Operation(
+        summary = "Solicitar recuperación de contraseña",
+        description = """
+                Recibe el correo electrónico del usuario y envía
+                un código de recuperación de seis dígitos.
+                El código tiene una duración de diez minutos.
+                """
+    )
+    @ApiResponses(value = {
+
+        @ApiResponse(
+            responseCode = "200",
+            description = "Solicitud procesada correctamente"
+        ),
+
+        @ApiResponse(
+            responseCode = "400",
+            description = "Correo inválido"
+        )
+    })
+    @PostMapping("/recuperar-password")
+    public ResponseEntity<?> recuperarPassword(
+            @RequestBody RecuperarPasswordDto dto) {
+
+        try {
+            usuarioAuthService.solicitarRecuperacion(dto.getCorreo());
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "mensaje",
+                            "Si el correo está registrado, recibirás un código de recuperación."
+                    )
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 5. VERIFICAR CÓDIGO DE RECUPERACIÓN
+    // ==================================================
+
+    @Operation(
+        summary = "Verificar código de recuperación",
+        description = """
+                Comprueba que el código enviado al correo
+                sea correcto y que no haya expirado.
+                """
+    )
+    @ApiResponses(value = {
+
+        @ApiResponse(
+            responseCode = "200",
+            description = "Código verificado correctamente"
+        ),
+
+        @ApiResponse(
+            responseCode = "400",
+            description = "Código incorrecto o expirado"
+        )
+    })
+    @PostMapping("/verificar-codigo")
+    public ResponseEntity<?> verificarCodigo(
+            @RequestBody VerificarCodigoDto dto) {
+
+        try {
+            usuarioAuthService.verificarCodigo(
+                    dto.getCorreo(),
+                    dto.getCodigo()
+            );
+
+            return ResponseEntity.ok(
+                    Map.of("mensaje", "Código verificado correctamente")
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 6. RESTABLECER CONTRASEÑA
+    // ==================================================
+
+    @Operation(
+        summary = "Restablecer contraseña",
+        description = """
+                Permite cambiar la contraseña del usuario
+                cuando el código de recuperación es válido.
+                """
+    )
+    @ApiResponses(value = {
+
+        @ApiResponse(
+            responseCode = "200",
+            description = "Contraseña restablecida correctamente"
+        ),
+
+        @ApiResponse(
+            responseCode = "400",
+            description = "Datos inválidos o código incorrecto"
+        )
+    })
+    @PostMapping("/restablecer-password")
+    public ResponseEntity<?> restablecerPassword(
+            @RequestBody RestablecerPasswordDto dto) {
+
+        try {
+            usuarioAuthService.restablecerPassword(
+                    dto.getCorreo(),
+                    dto.getCodigo(),
+                    dto.getNuevaPassword()
+            );
+
+            return ResponseEntity.ok(
+                    Map.of("mensaje", "Tu contraseña fue restablecida correctamente")
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

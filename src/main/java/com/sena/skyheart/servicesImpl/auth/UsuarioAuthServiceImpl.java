@@ -6,6 +6,7 @@ import com.sena.skyheart.dtos.auth.RegistroClienteDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthCreateDto;
 import com.sena.skyheart.dtos.auth.UsuarioAuthResponseDto;
 import com.sena.skyheart.mappers.auth.UsuarioAuthMapper;
+import com.sena.skyheart.models.auth.CodigoRecuperacion;
 import com.sena.skyheart.models.auth.Rol;
 import com.sena.skyheart.models.auth.UsuarioAuth;
 import com.sena.skyheart.models.auth.UsuarioAuthRol;
@@ -14,6 +15,7 @@ import com.sena.skyheart.models.usuarios.Cliente;
 import com.sena.skyheart.models.usuarios.Usuario;
 import com.sena.skyheart.models.ubicaciones.Ciudad;
 import com.sena.skyheart.models.ubicaciones.Direccion;
+import com.sena.skyheart.repository.auth.CodigoRecuperacionRepository;
 import com.sena.skyheart.repository.auth.UsuarioAuthRepository;
 import com.sena.skyheart.repository.auth.UsuarioAuthRolRepository;
 import com.sena.skyheart.repository.usuarios.RolRepository;
@@ -22,7 +24,9 @@ import com.sena.skyheart.repository.usuarios.ClienteRepository;
 import com.sena.skyheart.repository.usuarios.TipoClienteRepository;
 import com.sena.skyheart.repository.ubicaciones.CiudadRepository;
 import com.sena.skyheart.repository.ubicaciones.DireccionRepository;
+
 import com.sena.skyheart.services.auth.UsuarioAuthService;
+import com.sena.skyheart.services.email.EmailService;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +35,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -51,6 +56,12 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
     private final RolRepository rolRepository;
     private final UsuarioAuthMapper usuarioAuthMapper;
     private final PasswordEncoder passwordEncoder;
+
+    // Dependencias para recuperar contraseña
+    private final CodigoRecuperacionRepository codigoRecuperacionRepository;
+    private final EmailService emailService;
+
+    private final SecureRandom secureRandom = new SecureRandom();
 
     // 1. Registrar usuario de autenticación
     @Override
@@ -219,23 +230,19 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 ? apellido.substring(0, 60)
                 : apellido;
 
-        // Consultar tipo de cliente REGULAR
         if (!tipoClienteRepository.existsById(1)) {
             throw new EntityNotFoundException(
                     "No se encontró el tipo de cliente REGULAR");
         }
 
-        // Consultar ciudad seleccionada
         Ciudad ciudad = ciudadRepository.findById(dto.getCiudad().trim())
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró la ciudad seleccionada"));
 
-        // Consultar rol CLIENTE
         Rol rolCliente = rolRepository.findByNombre("CLIENTE")
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró el rol: CLIENTE"));
 
-        // Crear cliente
         Cliente cliente = Cliente.builder()
                 .numIde(numIdeLimpio)
                 .nom(nomLimpio)
@@ -250,7 +257,6 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
         Cliente clienteGuardado = clienteRepository.save(cliente);
 
-        // Guardar dirección exacta relacionada con el cliente
         Direccion direccion = Direccion.builder()
                 .direcExac(direccionExacta)
                 .barrio(barrioLimpio)
@@ -260,10 +266,8 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
 
         direccionRepository.save(direccion);
 
-        // Cifrar contraseña
         String passwordHash = passwordEncoder.encode(dto.getPassword());
 
-        // Crear credenciales de autenticación
         UsuarioAuth usuarioAuth = UsuarioAuth.builder()
                 .usuario(clienteGuardado)
                 .user(correoLimpio)
@@ -272,7 +276,6 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 .intentosFallidos(0)
                 .build();
 
-        // Asignar rol CLIENTE
         UsuarioAuthRol relacion = new UsuarioAuthRol();
 
         relacion.setId(new UsuarioAuthRolId(
@@ -377,5 +380,168 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                         "No se encontró el usuario de autenticación con ID: " + id));
 
         usuarioAuthRepository.delete(usuarioAuth);
+    }
+
+    // 7. SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+    @Override
+    @Transactional
+    public void solicitarRecuperacion(String correo) {
+
+        if (correo == null || correo.isBlank()) {
+            throw new IllegalArgumentException("Debe ingresar un correo");
+        }
+
+        String correoLimpio = correo.trim().toLowerCase(Locale.ROOT);
+
+        UsuarioAuth auth = usuarioAuthRepository.findByUser(correoLimpio)
+                .orElse(null);
+
+        // No revelar si el correo está registrado
+        if (auth == null) {
+            return;
+        }
+
+        codigoRecuperacionRepository.deleteByUsuarioAuth_Id(auth.getId());
+
+        String codigo = String.format(
+                Locale.ROOT,
+                "%06d",
+                secureRandom.nextInt(1_000_000));
+
+        CodigoRecuperacion recuperacion = CodigoRecuperacion.builder()
+                .usuarioAuth(auth)
+                .codigo(passwordEncoder.encode(codigo))
+                .fechaCreacion(LocalDateTime.now())
+                .fechaExpiracion(LocalDateTime.now().plusMinutes(10))
+                .intentos(0)
+                .utilizado(false)
+                .build();
+
+        codigoRecuperacionRepository.save(recuperacion);
+
+        String asunto = "Recuperación de contraseña - Sky Heart";
+
+        String mensaje = "Hola,\n\n"
+                + "Recibimos una solicitud para recuperar tu contraseña de Sky Heart.\n\n"
+                + "Tu código de verificación es: " + codigo + "\n\n"
+                + "Este código tiene una duración de 10 minutos.\n"
+                + "Si no solicitaste este cambio, puedes ignorar este mensaje.\n\n"
+                + "Equipo Sky Heart.";
+
+        try {
+            emailService.enviarCorreo(correoLimpio, asunto, mensaje);
+        } catch (RuntimeException e) {
+
+            System.err.println("ERROR AL ENVIAR CORREO DE RECUPERACIÓN:");
+            e.printStackTrace();
+
+            throw new IllegalStateException(
+                    "No fue posible enviar el correo de recuperación. Intenta nuevamente.",
+                    e
+            );
+        }
+    }
+
+    // 8. VERIFICAR CÓDIGO DE RECUPERACIÓN
+    @Override
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
+    public void verificarCodigo(String correo, String codigo) {
+
+        buscarCodigoValido(correo, codigo);
+    }
+
+    // 9. RESTABLECER CONTRASEÑA
+    @Override
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
+    public void restablecerPassword(
+            String correo,
+            String codigo,
+            String nuevaPassword) {
+
+        if (nuevaPassword == null || nuevaPassword.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Debe ingresar una nueva contraseña");
+        }
+
+        if (nuevaPassword.length() < 6) {
+            throw new IllegalArgumentException(
+                    "La contraseña debe tener mínimo 6 caracteres");
+        }
+
+        UsuarioAuth auth = usuarioAuthRepository.findByUser(
+                correo.trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El código no es válido o ha expirado"));
+
+        CodigoRecuperacion recuperacion =
+                buscarCodigoValido(correo, codigo);
+
+        auth.setPass(passwordEncoder.encode(nuevaPassword));
+        auth.setIntentosFallidos(0);
+        auth.setBloqueadoHasta(null);
+
+        usuarioAuthRepository.save(auth);
+
+        recuperacion.setUtilizado(true);
+        codigoRecuperacionRepository.save(recuperacion);
+
+        codigoRecuperacionRepository.deleteByUsuarioAuth_Id(auth.getId());
+    }
+
+    // 10. BUSCAR Y VALIDAR CÓDIGO
+    private CodigoRecuperacion buscarCodigoValido(
+            String correo,
+            String codigo) {
+
+        if (correo == null || correo.isBlank()
+                || codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Debe ingresar el correo y el código");
+        }
+
+        String correoLimpio = correo.trim().toLowerCase(Locale.ROOT);
+
+        UsuarioAuth auth = usuarioAuthRepository.findByUser(correoLimpio)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El código no es válido o ha expirado"));
+
+        CodigoRecuperacion recuperacion =
+                codigoRecuperacionRepository
+                        .findTopByUsuarioAuth_IdOrderByFechaCreacionDesc(auth.getId())
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "El código no es válido o ha expirado"));
+
+        if (recuperacion.isUtilizado()) {
+            throw new IllegalArgumentException(
+                    "Este código ya fue utilizado");
+        }
+
+        if (LocalDateTime.now().isAfter(recuperacion.getFechaExpiracion())) {
+
+            codigoRecuperacionRepository.delete(recuperacion);
+
+            throw new IllegalArgumentException(
+                    "El código ha expirado. Solicita uno nuevo");
+        }
+
+        if (recuperacion.getIntentos() >= 5) {
+
+            codigoRecuperacionRepository.delete(recuperacion);
+
+            throw new IllegalArgumentException(
+                    "Superaste el número de intentos. Solicita un nuevo código");
+        }
+
+        if (!passwordEncoder.matches(codigo.trim(), recuperacion.getCodigo())) {
+
+            recuperacion.setIntentos(recuperacion.getIntentos() + 1);
+
+            codigoRecuperacionRepository.save(recuperacion);
+
+            throw new IllegalArgumentException(
+                    "El código ingresado es incorrecto");
+        }
+
+        return recuperacion;
     }
 }
