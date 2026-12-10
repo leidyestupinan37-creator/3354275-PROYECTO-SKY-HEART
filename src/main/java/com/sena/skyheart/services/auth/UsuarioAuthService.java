@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.services.auth;
 
 import java.util.List;
@@ -26,4 +27,16 @@ public interface UsuarioAuthService {
 
     // Eliminar usuario de autenticación
     void eliminar(Long id);
+
+    // Solicitar recuperación de contraseña
+    void solicitarRecuperacion(String correo);
+
+    // Verificar código de recuperación
+    void verificarCodigo(String correo, String codigo);
+
+    // Restablecer contraseña
+    void restablecerPassword(
+            String correo,
+            String codigo,
+            String nuevaPassword);
 }

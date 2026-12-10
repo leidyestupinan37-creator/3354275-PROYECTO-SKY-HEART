@@ -91,7 +91,10 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/usuarios-auth/login",
                                 "/api/usuarios-auth/registro",
-                                "/api/usuarios-auth/registro-cliente")
+                                "/api/usuarios-auth/registro-cliente",
+                                "/api/usuarios-auth/recuperar-password",
+                                "/api/usuarios-auth/verificar-codigo",
+                                "/api/usuarios-auth/restablecer-password")
                         .permitAll()
 
                         // CATÁLOGOS PÚBLICOS
