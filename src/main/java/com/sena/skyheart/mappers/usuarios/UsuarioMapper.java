@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.mappers.usuarios;
 
 import com.sena.skyheart.dtos.usuarios.UsuarioDto;
@@ -25,7 +26,6 @@ public interface UsuarioMapper {
     @Mapping(source = "nomb", target = "nom")
     @Mapping(source = "apell", target = "ape")
     @Mapping(source = "corre", target = "corr")
-    @Mapping(source = "contraseña", target = "contraseña")
     @Mapping(source = "direc", target = "dir")
     @Mapping(source = "fechaNaci", target = "fechaNac")
     @Mapping(source = "tele", target = "tel")

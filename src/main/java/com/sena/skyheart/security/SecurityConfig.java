@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.security;
 
 import java.util.List;
@@ -29,19 +30,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    // Servicio encargado de consultar usuarios y roles
     private final DetallesUsuarioService detallesUsuarioService;
-
-    // Componente encargado de verificar las contraseñas
     private final PasswordEncoder passwordEncoder;
-
-    // Filtro encargado de procesar los JWT
     private final JwtFilter jwtFilter;
-
-    // Manejador de errores de autenticación - HTTP 401
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-
-    // Manejador de errores de autorización - HTTP 403
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
     // ==================================================
@@ -53,36 +45,26 @@ public class SecurityConfig {
             throws Exception {
 
         http
-
-                // Configuración de CORS
                 .cors(cors -> cors
                         .configurationSource(corsConfigurationSource()))
 
-                // Desactivar CSRF para autenticación Bearer
                 .csrf(csrf -> csrf.disable())
 
-                // Desactivar formulario de inicio de sesión
                 .formLogin(form -> form.disable())
 
-                // Desactivar autenticación HTTP Basic
                 .httpBasic(basic -> basic.disable())
 
-                // Desactivar cierre de sesión basado en sesión HTTP
                 .logout(logout -> logout.disable())
 
-                // Desactivar almacenamiento de solicitudes en sesión
                 .requestCache(cache -> cache.disable())
 
-                // No utilizar sesiones HTTP para la autenticación
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // Configurar los manejadores de excepciones
                 .exceptionHandling(excepciones -> excepciones
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)
                         .accessDeniedHandler(jwtAccessDeniedHandler))
 
-                // Registrar el proveedor de autenticación
                 .authenticationProvider(authenticationProvider())
 
                 // ==========================================
@@ -91,14 +73,10 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Permitir el procesamiento interno de errores
                         .dispatcherTypeMatchers(DispatcherType.ERROR)
                         .permitAll()
 
-                        // ----------------------------------
                         // DOCUMENTACIÓN SWAGGER
-                        // ----------------------------------
-
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
@@ -107,21 +85,16 @@ public class SecurityConfig {
                                 "/v3/api-docs.yaml")
                         .permitAll()
 
-                        // ----------------------------------
                         // RUTAS PÚBLICAS
-                        // ----------------------------------
-
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login",
+                                "/api/usuarios-auth/login",
                                 "/api/usuarios-auth/registro",
                                 "/api/usuarios-auth/registro-cliente")
                         .permitAll()
 
-                        // ----------------------------------
                         // CATÁLOGOS PÚBLICOS
-                        // ----------------------------------
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/productos",
@@ -130,19 +103,13 @@ public class SecurityConfig {
                                 "/api/categorias/**")
                         .permitAll()
 
-                        // ----------------------------------
                         // GESTIÓN DE USUARIOS
-                        // ----------------------------------
-
                         .requestMatchers(
                                 "/api/usuarios",
                                 "/api/usuarios/**")
                         .hasAuthority("ROLE_ADMINISTRADOR")
 
-                        // ----------------------------------
                         // GESTIÓN DE PEDIDOS
-                        // ----------------------------------
-
                         .requestMatchers(
                                 "/api/pedidos",
                                 "/api/pedidos/**")
@@ -151,10 +118,7 @@ public class SecurityConfig {
                                 "ROLE_CLIENTE",
                                 "ROLE_DOMICILIARIO")
 
-                        // ----------------------------------
                         // GESTIÓN DE BODEGA E INGRESOS
-                        // ----------------------------------
-
                         .requestMatchers(
                                 "/api/bodega",
                                 "/api/bodega/**",
@@ -164,14 +128,10 @@ public class SecurityConfig {
                                 "ROLE_ADMINISTRADOR",
                                 "ROLE_BODEGA")
 
-                        // ----------------------------------
                         // DEMÁS SOLICITUDES
-                        // ----------------------------------
-
                         .anyRequest()
                         .authenticated())
 
-                // Registrar nuestro filtro JWT
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class);
@@ -186,11 +146,9 @@ public class SecurityConfig {
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
 
-        // Establecer el servicio encargado de consultar usuarios
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(
-                detallesUsuarioService);
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(detallesUsuarioService);
 
-        // Establecer el mecanismo de verificación de contraseñas
         provider.setPasswordEncoder(passwordEncoder);
 
         return provider;
@@ -216,12 +174,10 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Orígenes autorizados para consumir nuestra API
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:5173",
                 "http://localhost:3000"));
 
-        // Métodos HTTP permitidos
         configuration.setAllowedMethods(List.of(
                 "GET",
                 "POST",
@@ -230,24 +186,20 @@ public class SecurityConfig {
                 "DELETE",
                 "OPTIONS"));
 
-        // Encabezados permitidos en las solicitudes
         configuration.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
                 "Accept"));
 
-        // Encabezados disponibles para el frontend
         configuration.setExposedHeaders(List.of(
                 "WWW-Authenticate"));
 
-        // No utilizaremos cookies para la autenticación
         configuration.setAllowCredentials(false);
 
-        // Tiempo de almacenamiento de la respuesta preflight
         configuration.setMaxAge(3600L);
 
-        // Aplicar la configuración a todas las rutas
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration(
                 "/**",
@@ -266,8 +218,6 @@ public class SecurityConfig {
         FilterRegistrationBean<JwtFilter> registration =
                 new FilterRegistrationBean<>(jwtFilter);
 
-        // Evitar que el contenedor Servlet registre
-        // automáticamente nuestro filtro
         registration.setEnabled(false);
 
         return registration;

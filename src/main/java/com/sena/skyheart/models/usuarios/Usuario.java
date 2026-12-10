@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.models.usuarios;
 
 import jakarta.persistence.Column;
@@ -40,17 +41,8 @@ public class Usuario {
     @Column(name = "correo", nullable = false, length = 60)
     private String corr;
 
-    @Column(name = "contraseña", nullable = false, length = 255)
-    private String contraseña;
-
     @Column(name = "direccion", nullable = false, length = 20)
     private String dir;
-
-    @Column(name = "barrio", length = 60)
-    private String barrio;
-
-    @Column(name = "localidad", length = 60)
-    private String localidad;
 
     @Column(name = "fecha de nacimiento", nullable = false, length = 10)
     private String fechaNac;

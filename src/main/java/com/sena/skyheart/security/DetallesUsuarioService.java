@@ -1,5 +1,7 @@
+
 package com.sena.skyheart.security;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -10,50 +12,58 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sena.skyheart.models.usuarios.Usuario;
- // Ajusta al paquete real de tu repositorio
-import com.sena.skyheart.repository.usuarios.UsuarioRepository;
+import com.sena.skyheart.models.auth.UsuarioAuth;
+import com.sena.skyheart.models.auth.UsuarioAuthRol;
+import com.sena.skyheart.repository.auth.UsuarioAuthRepository;
 
 import lombok.RequiredArgsConstructor;
 
 /**
- * Servicio que carga los datos del usuario desde la base de datos para Spring Security.
+ * Servicio que carga las credenciales y los roles del usuario
+ * desde la base de datos para Spring Security.
  */
 @Service
 @RequiredArgsConstructor
 public class DetallesUsuarioService implements UserDetailsService {
 
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioAuthRepository usuarioAuthRepository;
 
     @Override
     @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String username)
+            throws UsernameNotFoundException {
 
-        // ==================================================
-        // 1. BUSCAR EL USUARIO POR CORREO ('corr')
-        // ==================================================
-        Usuario usuario = usuarioRepository.findByCorrIgnoreCase(username)
+        // 1. Buscar las credenciales por correo
+        UsuarioAuth usuarioAuth = usuarioAuthRepository.findByUser(username)
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "Usuario no encontrado con el correo: " + username));
 
-        // ==================================================
-        // 2. ROLES / AUTORIDADES
-        // ==================================================
-        // Ajusta este rol si tienes subclases (ej. Cliente, Admin) o un campo/relación de rol
-        List<SimpleGrantedAuthority> autoridades = List.of(
-                new SimpleGrantedAuthority("ROLE_USER"));
+        // 2. Obtener únicamente los roles activos y no revocados
+        List<SimpleGrantedAuthority> autoridades = usuarioAuth.getRoles()
+                .stream()
+                .filter(UsuarioAuthRol::isActivo)
+                .filter(rol -> rol.getFechaRevocacion() == null)
+                .map(UsuarioAuthRol::getRol)
+                .map(rol -> rol.getNombre())
+                .filter(nombre -> nombre != null && !nombre.isBlank())
+                .map(nombre -> nombre.startsWith("ROLE_")
+                        ? nombre
+                        : "ROLE_" + nombre)
+                .distinct()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
 
-        // ==================================================
-        // 3. CONSTRUIR EL USERDETAILS
-        // ==================================================
-        // Como 'Usuario' aún no expone password ni flags de bloqueo/activo,
-        // se deja "{noop}" o el password si lo agregas/heredas; ajusta según tu modelo final
+        // 3. Verificar si la cuenta está bloqueada actualmente
+        boolean bloqueado = usuarioAuth.getBloqueadoHasta() != null
+                && usuarioAuth.getBloqueadoHasta().isAfter(LocalDateTime.now());
+
+        // 4. Construir los datos que necesita Spring Security
         return User.builder()
-                .username(usuario.getCorr())
-                .password("{noop}")
+                .username(usuarioAuth.getUser())
+                .password(usuarioAuth.getPass())
                 .authorities(autoridades)
-                .disabled(false)
-                .accountLocked(false)
+                .disabled(!usuarioAuth.isHabilitado())
+                .accountLocked(bloqueado)
                 .accountExpired(false)
                 .credentialsExpired(false)
                 .build();
