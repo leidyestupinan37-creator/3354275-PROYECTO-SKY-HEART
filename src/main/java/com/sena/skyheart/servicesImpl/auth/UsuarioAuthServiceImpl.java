@@ -1,3 +1,4 @@
+
 package com.sena.skyheart.servicesImpl.auth;
 
 import com.sena.skyheart.dtos.auth.LoginRequestDto;
@@ -9,11 +10,18 @@ import com.sena.skyheart.models.auth.Rol;
 import com.sena.skyheart.models.auth.UsuarioAuth;
 import com.sena.skyheart.models.auth.UsuarioAuthRol;
 import com.sena.skyheart.models.auth.UsuarioAuthRolId;
+import com.sena.skyheart.models.usuarios.Cliente;
 import com.sena.skyheart.models.usuarios.Usuario;
+import com.sena.skyheart.models.ubicaciones.Ciudad;
+import com.sena.skyheart.models.ubicaciones.Direccion;
 import com.sena.skyheart.repository.auth.UsuarioAuthRepository;
 import com.sena.skyheart.repository.auth.UsuarioAuthRolRepository;
 import com.sena.skyheart.repository.usuarios.RolRepository;
 import com.sena.skyheart.repository.usuarios.UsuarioRepository;
+import com.sena.skyheart.repository.usuarios.ClienteRepository;
+import com.sena.skyheart.repository.usuarios.TipoClienteRepository;
+import com.sena.skyheart.repository.ubicaciones.CiudadRepository;
+import com.sena.skyheart.repository.ubicaciones.DireccionRepository;
 import com.sena.skyheart.services.auth.UsuarioAuthService;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -36,6 +44,10 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
     private final UsuarioAuthRepository usuarioAuthRepository;
     private final UsuarioAuthRolRepository usuarioAuthRolRepository;
     private final UsuarioRepository usuarioRepository;
+    private final ClienteRepository clienteRepository;
+    private final TipoClienteRepository tipoClienteRepository;
+    private final CiudadRepository ciudadRepository;
+    private final DireccionRepository direccionRepository;
     private final RolRepository rolRepository;
     private final UsuarioAuthMapper usuarioAuthMapper;
     private final PasswordEncoder passwordEncoder;
@@ -104,97 +116,170 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
         return usuarioAuthMapper.toResponseDto(guardado);
     }
 
-    // Registrar cliente nuevo junto con su perfil de Usuario y rol ROLE_CLIENTE
+    // 2. Registrar cliente nuevo junto con su dirección y rol CLIENTE
     @Override
     @Transactional
     public UsuarioAuthResponseDto registrarCliente(RegistroClienteDto dto) {
+
         if (dto.getCorreo() == null || dto.getCorreo().isBlank()) {
             throw new IllegalArgumentException("El correo es obligatorio");
         }
+
         if (dto.getPassword() == null || dto.getPassword().isBlank()) {
             throw new IllegalArgumentException("La contraseña es obligatoria");
         }
 
-        String correoLimpio = dto.getCorreo().trim();
+        if (dto.getNombreCompleto() == null || dto.getNombreCompleto().isBlank()) {
+            throw new IllegalArgumentException("El nombre completo es obligatorio");
+        }
+
+        if (dto.getNumeroDocumento() == null || dto.getNumeroDocumento().isBlank()) {
+            throw new IllegalArgumentException("El número de documento es obligatorio");
+        }
+
+        if (dto.getFechaNacimiento() == null || dto.getFechaNacimiento().isBlank()) {
+            throw new IllegalArgumentException("La fecha de nacimiento es obligatoria");
+        }
+
+        if (dto.getCelular() == null || dto.getCelular().isBlank()) {
+            throw new IllegalArgumentException("El celular es obligatorio");
+        }
+
+        if (dto.getDireccion() == null || dto.getDireccion().isBlank()) {
+            throw new IllegalArgumentException("La dirección exacta es obligatoria");
+        }
+
+        if (dto.getBarrio() == null || dto.getBarrio().isBlank()) {
+            throw new IllegalArgumentException("El barrio es obligatorio");
+        }
+
+        if (dto.getCiudad() == null || dto.getCiudad().isBlank()) {
+            throw new IllegalArgumentException("Debe seleccionar una ciudad");
+        }
+
+        String correoLimpio = dto.getCorreo().trim().toLowerCase(Locale.ROOT);
+
+        if (correoLimpio.length() > 60) {
+            throw new IllegalArgumentException("El correo no puede superar 60 caracteres");
+        }
+
         if (usuarioAuthRepository.existsByUser(correoLimpio)) {
             throw new IllegalArgumentException("El usuario o correo ya está registrado");
         }
 
-        String completo = dto.getNombreCompleto() != null ? dto.getNombreCompleto().trim() : "Cliente";
+        String completo = dto.getNombreCompleto().trim();
+
         String[] partes = completo.split("\\s+", 2);
         String nombre = partes[0];
         String apellido = partes.length > 1 ? partes[1] : "Usuario";
 
-        String numIdeLimpio = dto.getNumeroDocumento() != null ? dto.getNumeroDocumento().trim() : "0";
+        String numIdeLimpio = dto.getNumeroDocumento().trim();
+
         if (numIdeLimpio.length() > 10) {
-            numIdeLimpio = numIdeLimpio.substring(0, 10);
+            throw new IllegalArgumentException(
+                    "El número de documento no puede superar 10 caracteres");
         }
 
-        String fechaNacLimpia = dto.getFechaNacimiento() != null ? dto.getFechaNacimiento().trim() : "";
+        String fechaNacLimpia = dto.getFechaNacimiento().trim();
+
         if (fechaNacLimpia.length() > 10) {
-            fechaNacLimpia = fechaNacLimpia.substring(0, 10);
+            throw new IllegalArgumentException("La fecha de nacimiento no es válida");
         }
 
-        String telLimpio = dto.getCelular() != null ? dto.getCelular().replaceAll("\\s+", "").trim() : "0000000000";
+        String telLimpio = dto.getCelular().replaceAll("\\s+", "").trim();
+
         if (telLimpio.length() > 10) {
-            telLimpio = telLimpio.substring(0, 10);
+            throw new IllegalArgumentException(
+                    "El celular no puede superar 10 caracteres");
         }
 
-        String dirLimpia = (dto.getDireccion() != null && !dto.getDireccion().isBlank())
-                ? dto.getDireccion().trim()
-                : "Por definir";
-        if (dirLimpia.length() > 20) {
-            dirLimpia = dirLimpia.substring(0, 20);
+        String direccionExacta = dto.getDireccion().trim();
+
+        if (direccionExacta.length() > 150) {
+            throw new IllegalArgumentException(
+                    "La dirección no puede superar 150 caracteres");
         }
 
-        String barrioLimpio = (dto.getBarrio() != null && !dto.getBarrio().isBlank())
-                ? dto.getBarrio().trim()
-                : null;
-        if (barrioLimpio != null && barrioLimpio.length() > 60) {
-            barrioLimpio = barrioLimpio.substring(0, 60);
+        String barrioLimpio = dto.getBarrio().trim();
+
+        if (barrioLimpio.length() > 80) {
+            throw new IllegalArgumentException(
+                    "El barrio no puede superar 80 caracteres");
         }
 
-        String localidadLimpia = (dto.getLocalidad() != null && !dto.getLocalidad().isBlank())
-                ? dto.getLocalidad().trim()
-                : null;
-        if (localidadLimpia != null && localidadLimpia.length() > 60) {
-            localidadLimpia = localidadLimpia.substring(0, 60);
+        String dirUsuario = direccionExacta.length() > 20
+                ? direccionExacta.substring(0, 20)
+                : direccionExacta;
+
+        String nomLimpio = nombre.length() > 60
+                ? nombre.substring(0, 60)
+                : nombre;
+
+        String apeLimpio = apellido.length() > 60
+                ? apellido.substring(0, 60)
+                : apellido;
+
+        // Consultar tipo de cliente REGULAR
+        if (!tipoClienteRepository.existsById(1)) {
+            throw new EntityNotFoundException(
+                    "No se encontró el tipo de cliente REGULAR");
         }
 
-        String corrLimpio = correoLimpio.length() > 60 ? correoLimpio.substring(0, 60) : correoLimpio;
-        String nomLimpio = nombre.length() > 60 ? nombre.substring(0, 60) : nombre;
-        String apeLimpio = apellido.length() > 60 ? apellido.substring(0, 60) : apellido;
+        // Consultar ciudad seleccionada
+        Ciudad ciudad = ciudadRepository.findById(dto.getCiudad().trim())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró la ciudad seleccionada"));
 
-        String passwordHash = passwordEncoder.encode(dto.getPassword());
+        // Consultar rol CLIENTE
+        Rol rolCliente = rolRepository.findByNombre("CLIENTE")
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró el rol: CLIENTE"));
 
-        Usuario usuario = Usuario.builder()
+        // Crear cliente
+        Cliente cliente = Cliente.builder()
                 .numIde(numIdeLimpio)
                 .nom(nomLimpio)
                 .ape(apeLimpio)
-                .corr(corrLimpio)
-                .dir(dirLimpia)
-                .barrio(barrioLimpio)
-                .localidad(localidadLimpia)
+                .corr(correoLimpio)
+                .dir(dirUsuario)
                 .fechaNac(fechaNacLimpia)
                 .tel(telLimpio)
-                .contraseña(passwordHash)
+                .tipoCliente(1)
+                .barrio(barrioLimpio)
                 .build();
 
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+        Cliente clienteGuardado = clienteRepository.save(cliente);
 
-        Rol rolCliente = rolRepository.findByNombre("ROLE_CLIENTE")
-                .orElseThrow(() -> new EntityNotFoundException("No se encontró el rol: ROLE_CLIENTE"));
+        // Guardar dirección exacta relacionada con el cliente
+        Direccion direccion = Direccion.builder()
+                .direcExac(direccionExacta)
+                .barrio(barrioLimpio)
+                .ciudad(ciudad)
+                .usuario(clienteGuardado)
+                .build();
 
+        direccionRepository.save(direccion);
+
+        // Cifrar contraseña
+        String passwordHash = passwordEncoder.encode(dto.getPassword());
+
+        // Crear credenciales de autenticación
         UsuarioAuth usuarioAuth = UsuarioAuth.builder()
-                .usuario(usuarioGuardado)
+                .usuario(clienteGuardado)
                 .user(correoLimpio)
                 .pass(passwordHash)
                 .habilitado(true)
                 .intentosFallidos(0)
                 .build();
 
+        // Asignar rol CLIENTE
         UsuarioAuthRol relacion = new UsuarioAuthRol();
-        relacion.setId(new UsuarioAuthRolId(usuarioGuardado.getId(), rolCliente.getId()));
+
+        relacion.setId(new UsuarioAuthRolId(
+                clienteGuardado.getId(),
+                rolCliente.getId()
+        ));
+
         relacion.setUsuarioAuth(usuarioAuth);
         relacion.setRol(rolCliente);
         relacion.setActivo(true);
@@ -203,33 +288,38 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
         usuarioAuth.setRoles(Set.of(relacion));
 
         UsuarioAuth guardado = usuarioAuthRepository.save(usuarioAuth);
+
         return usuarioAuthMapper.toResponseDto(guardado);
     }
 
-    // 2. Listar todos los usuarios de autenticación
+    // 3. Listar todos los usuarios de autenticación
     @Override
     @Transactional(readOnly = true)
     public List<UsuarioAuthResponseDto> listarTodos() {
+
         return usuarioAuthRepository.findAll()
                 .stream()
                 .map(usuarioAuthMapper::toResponseDto)
                 .toList();
     }
 
-    // 3. Consultar usuario de autenticación por ID
+    // 4. Consultar usuario de autenticación por ID
     @Override
     @Transactional(readOnly = true)
     public UsuarioAuthResponseDto buscarPorId(Long id) {
+
         UsuarioAuth auth = usuarioAuthRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró el usuario de autenticación con ID: " + id));
+
         return usuarioAuthMapper.toResponseDto(auth);
     }
 
-    // 4. Iniciar sesión
+    // 5. Iniciar sesión
     @Override
     @Transactional
     public UsuarioAuthResponseDto login(LoginRequestDto request) {
+
         if (request == null || request.getUser() == null || request.getUser().isBlank()
                 || request.getPass() == null || request.getPass().isBlank()) {
             throw new IllegalArgumentException("Debe ingresar usuario y contraseña");
@@ -241,31 +331,43 @@ public class UsuarioAuthServiceImpl implements UsuarioAuthService {
                 .orElseThrow(() -> new IllegalArgumentException("Credenciales inválidas"));
 
         if (!auth.isHabilitado()) {
-            if (auth.getBloqueadoHasta() != null && LocalDateTime.now().isBefore(auth.getBloqueadoHasta())) {
-                throw new IllegalStateException("Tu cuenta está bloqueada hasta " + auth.getBloqueadoHasta());
+
+            if (auth.getBloqueadoHasta() != null
+                    && LocalDateTime.now().isBefore(auth.getBloqueadoHasta())) {
+                throw new IllegalStateException(
+                        "Tu cuenta está bloqueada hasta " + auth.getBloqueadoHasta());
             }
+
             throw new IllegalStateException("Tu cuenta se encuentra deshabilitada");
         }
 
         if (!passwordEncoder.matches(request.getPass(), auth.getPass())) {
-            int fallos = (auth.getIntentosFallidos() == null ? 0 : auth.getIntentosFallidos()) + 1;
+
+            int fallos = (auth.getIntentosFallidos() == null
+                    ? 0
+                    : auth.getIntentosFallidos()) + 1;
+
             auth.setIntentosFallidos(fallos);
+
             if (fallos >= 5) {
                 auth.setHabilitado(false);
                 auth.setBloqueadoHasta(LocalDateTime.now().plusMinutes(15));
             }
+
             usuarioAuthRepository.save(auth);
+
             throw new IllegalArgumentException("Credenciales inválidas");
         }
 
         auth.setIntentosFallidos(0);
         auth.setBloqueadoHasta(null);
+
         usuarioAuthRepository.save(auth);
 
         return usuarioAuthMapper.toResponseDto(auth);
     }
 
-    // 5. Eliminar usuario de autenticación
+    // 6. Eliminar usuario de autenticación
     @Override
     @Transactional
     public void eliminar(Long id) {
